@@ -10,3 +10,5 @@ tools/
 edge-profile/
 *.before-*
 *.tmp
+work-round*/
+preview_*.png

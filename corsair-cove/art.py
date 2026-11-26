@@ -4,10 +4,12 @@
 Every sprite is painted per art pixel (no anti-aliasing): a silhouette, a light value, a tone ramp, then a dark
 lower edge and a lit upper edge. It is night: what gives no light is painted in dark, cool tones (lit only by the
 moon); what stands near a flame is repainted in a warm ramp, in two clean bands, so that fire light shows on wood,
-canvas and stone. build() returns two sheets:
+canvas and stone. The three heroes have painters of their own, drawn in more detail: the pirates' carrack, the port
+and the skull island. build() returns two sheets:
   crisp - sprites shown pixel for pixel (nearest neighbour)
-  soft  - tiny images that are stretched smoothly, which reads as blur or as light: clouds, fog, a far island, the
-          ghost ship and the discs of light
+  soft  - tiny images that are stretched smoothly, which reads as blur or as light: a thin cloud, fog, the haze on the
+          horizon, a far shore, the ghost ship and the discs of light
+(The sky and the sea themselves are painted smooth in paint.py.)
 """
 import math
 import random
@@ -155,34 +157,13 @@ def pix(rows, key):
 
 
 # ------------------------------------------------------------------ ships
-# Carracks of the late Middle Ages, side on, bow to the right. A ship is described in its own frame: X runs from the
-# stern to the bow, hh is the height above the waterline. What makes it a carrack: a tall sterncastle in steps, a
-# low waist, a forecastle that juts out over the stem, one great main sail under a small topsail, a lateen on the
-# mizzen, fenders down the side and no row of gun ports.
+# Carracks of the late Middle Ages, side on, bow to the right: the far trader, whose shape is also the ghost ship's.
+# (The pirates' carrack, near, has a painter of its own: carrack() below.) A ship is described in its own frame: X
+# runs from the stern to the bow, hh is the height above the waterline. What makes it a carrack: a tall sterncastle
+# in steps, a low waist, a forecastle that juts out over the stem, one great main sail under a small topsail, a
+# lateen on the mizzen, fenders down the side and no row of gun ports.
 #   lamps: (X, hh, kind) with kind c = a cresset (an iron basket of fire on a post: bright), l = a lantern (bright,
 #          small), b = a brazier on deck (dim: it lights only the wood next to it)
-PIRATE = dict(
-    size=(110, 100), ox=5, wl=97,
-    decks=((17, 37), (30, 31), (42, 24), (70, 14), (90, 23)),    # up to this X the rail is this high
-    sheer=(3.5, 54, 44), stern=(13, 6, .07), bow=(83, 7, 22),
-    beak=((84, 13), (99, 23.5), (101, 29), (88, 29.5), (86, 24)),
-    tops=((52, 56, 4.5), (79, 50, 3)),
-    paint="crim", wale=9, fenders=(47, 55, 63),
-    windows=((10, 20, 2, 4), (14, 20, 2, 4), (18, 20, 2, 4), (11, 28, 2, 2), (16, 28, 2, 2), (21, 28, 2, 2)),
-    masts=((52, 14, 95, 2), (79, 23, 56, 2), (27, 31, 66, 2)),   # X, foot, top, thickness
-    sails=(   # mast X, yard, foot, aft reach, forward reach, bulge, sag, lit from the deck
-        (52, 53, 22, 16, 15, 6., 3.5, True),
-        (52, 78, 57, 9.5, 9, 3.5, 2, False),
-        (79, 48, 29, 10, 10, 4.5, 2.5, True),
-    ),
-    lateen=((35, 33), (13, 63), (11.5, 36)),                     # low fore end of the yard, its peak, the clew
-    sprit=((94, 27), (104.5, 37)),
-    stays=((52, 95, 79, 56), (79, 56, 104, 37), (27, 66, 8, 42),
-           (52, 56, 43, 15), (52, 56, 61, 15), (79, 50, 85, 24)),
-    lamps=((8, 44.5, "c"), (26, 38.5, "c"), (45.5, 18.5, "b"), (63.5, 17.5, "b"), (87.5, 28.5, "b"),
-           (55, 58, "l"), (97, 31.5, "l")),                       # the last two (at the main top and in the bow) have a light of their own in the scene
-    sailramp="crim", rim=((104, 124, 160), (70, 82, 122)), flag=None, trim=True,
-)
 TRADER = dict(
     size=(62, 60), ox=3, wl=57,
     decks=((10, 21), (18, 17), (39, 8), (53, 14)),
@@ -340,6 +321,275 @@ def ship(sp):
     return img
 
 
+# ------------------------------------------------------------------ the pirates' carrack, near
+# Drawn on its own, larger and in more detail than the generic ship() above (which still paints the far trader and
+# the ghost). Side on, bow to the right; X from the sprite's left edge, hh the height above the waterline. The moon is
+# high at the upper left, so upper and aft edges catch a cold rim; the fires on board warm what is near them.
+CARRACK = dict(
+    w=170, h=158, wl=148,
+    main=(76, 144), fore=(118, 116), mizzen=(40, 116),          # masts: X, height of the masthead
+    cressets=((9, 76), (33, 66), (141, 58)),                     # iron baskets of fire: X, hh of the flame's foot
+    braziers=((63, 36), (98, 36)),                               # dim fires on the deck of the waist
+    lantern=(4, 82),                                             # the great stern lantern: X, hh of its bracket
+    toplamp=(76, 116),                                           # the lantern at the main top
+    windows=((12, 50), (18, 50), (24, 50), (11, 60), (17, 60), (23, 60)),   # lit windows: x, hh of the sill
+    gun=(158, 52), flag=(76, 144), bow=(153, 50),                # the gun's muzzle, the masthead, the green light
+)
+
+
+def carrack(f=1):
+    """The pirates' carrack, in frame f of three (its sails breathe: they fill a little more in each, f = 1 is how
+    they stand on average): a high sterncastle in two steps with mullioned lit windows and a great lantern, a low
+    waist, a forecastle that juts out over the stem; three masts with tops and yards, shrouds with ratlines; dark
+    red sails that belly, with folds, a cold rim where the moon strikes and warm light from below where fire burns;
+    iron fire baskets on the castles, braziers in the waist, a gun on the forecastle, a few men, an anchor at the
+    bow. Below the waterline its dark shape on the water, broken by the swell. (The flames' moving light, their
+    reflections, the flag, the gun's flash and the green light are added in the scene.)"""
+    cv = CARRACK
+    w, h, wl = cv["w"], cv["h"], cv["wl"]
+    x, y = grid(w, h)
+    X, hh = x, wl - y
+    img = blank(w, h)
+    rim, rim2 = np.array((112, 132, 170.)), np.array((74, 88, 128.))
+    sheer = 5.5 * ((X - 82) / 66.) ** 2
+
+    # ---- warm light: distance to the nearest fire, in two bands (2 = in its light, 1 = at its edge)
+    level = np.zeros((h, w), np.int8)
+    fires = [(fx, fh + 2, 6., 14.) for fx, fh in cv["cressets"]] + [(fx, fh + 1, 3.5, 9.) for fx, fh in cv["braziers"]]
+    fires += [(cv["lantern"][0] + 1, cv["lantern"][1] - 3, 5., 11.)] + [(wx + 1.5, wh + 2, 3., 5.5) for wx, wh in cv["windows"]]
+    for fx, fh, r2, r1 in fires:
+        d = np.hypot(X - fx, (hh - fh) * 1.15)
+        level = np.maximum(level, np.where(d <= r2, 2, np.where(d <= r1, 1, 0)).astype(np.int8))
+
+    def shade(mask, L, cold, warm, lv=None):
+        lv = level if lv is None else lv
+        img[mask, :3] = lit(cold, warm, np.clip(L, .02, .98), lv)[mask]
+        img[mask, 3] = 255
+
+    def line(ax, ah, bx, bh, wd=.5):
+        return seg_dist(X, hh, ax, ah, bx, bh)[0] <= wd
+
+    # ---- stays, behind everything
+    mx, mtop = cv["main"]
+    fx_, ftop = cv["fore"]
+    zx, ztop = cv["mizzen"]
+    for a in ((mx, mtop - 2, fx_, ftop - 6), (fx_, ftop - 2, 163, 60), (mx, 118, 150, 56), (zx, ztop - 2, mx, 112),
+              (mx, mtop - 4, 20, 76), (zx, ztop - 4, 4, 74)):
+        put(img, line(*a), INK, 150)
+
+    # ---- masts, with a lit aft side
+    for mxx, top, th in ((mx, mtop, 3), (fx_, ftop, 3), (zx, ztop, 2)):
+        thin = np.where(hh > top - 34, th - 1, th)
+        m = (X >= mxx - thin / 2) & (X < mxx + thin / 2) & (hh <= top) & (hh > 20)
+        shade(m, np.where(X < mxx - thin / 2 + 1, .72, .4), R["wood"], R["woodw"])
+    # (the bowsprit, up and forward from the forecastle)
+    shade(line(140, 50, 166, 64, .8), np.where(hh > 50 + (X - 140) * .54, .7, .4), R["wood"], R["woodw"])
+
+    # ---- square sails: from the top down, so a lower sail hides the foot of the one above. Each bellies toward us
+    # and forward: its sides bow out, its foot rises in the middle. Lit from the upper left; folds run down it
+    sails_mask = np.zeros((h, w), bool)
+
+    fill = (.7, 1., 1.3)[f]
+
+    def square(cx, yard, foot, half, belly, glow):
+        t = np.clip((yard - hh) / (yard - foot), 0, 1)
+        bow_ = belly * fill * np.sin(np.pi * t ** .9)
+        xl, xr = cx - half - bow_ * .5, cx + half + bow_
+        u = (X - xl) / np.maximum(xr - xl, 1)
+        edge = foot + 3.2 * fill * np.sin(np.pi * np.clip(u, 0, 1))
+        m = (hh <= yard - 1) & (hh >= edge) & (X >= xl) & (X <= xr)
+        # a bellied cloth: the half toward the moon is lit, the far half falls into shade; folds hang from the yard
+        uc = np.clip(u, 0, 1)
+        # the swell of the cloth: brightest where it turns to the moon (a third in from the lit side), into shade
+        # beyond its crown; brighter where it bellies most, half way down
+        L = .3 + .46 * np.exp(-((uc - .3) / .3) ** 2) * (.7 + .3 * np.sin(np.pi * t)) - .16 * uc ** 2
+        # broad folds that fan out from the ends of the yard, and fine creases under the yard where it is gathered
+        fold = np.sin(2 * np.pi * (uc * 3.3 + .35 * t * (uc - .5)) + .6 + .5 * (fill - 1))
+        L = L + .09 * fold * (.3 + .7 * t) - .1 * (yard - hh < 2.2) + .06 * ((yard - hh < 4) & (np.floor(X) % 2 == 0))
+        L = L - .08 * (t > .88)
+        lv = level.copy()
+        if glow:                                    # fire light from the deck on its foot
+            lv = np.maximum(lv, np.where(hh < edge + 3, 2, np.where(hh < edge + 7, 1, 0)).astype(np.int8))
+        shade(m, L, R["crim"], R["crimw"], lv)
+        sails_mask[m] = True
+        top_ = m & ~shift(m, 0, 1) & (lv == 0)
+        put(img, top_, rim)
+        put(img, m & ~shift(m, 1, 0) & ~top_ & (lv == 0) & (u < .5), rim2)
+        put(img, m & ~shift(m, -1, 0) & (u > .5), R["crim"][0])                # the far edge in shade
+        # the yard over it
+        yd = (np.abs(hh - yard) <= .5) & (X >= cx - half - 3) & (X <= cx + half + 3)
+        shade(yd, np.where(X < cx, .62, .38), R["wood"], R["woodw"])
+        return m
+    square(mx + 2, mtop - 10, mtop - 34, 12, 2.5, False)            # main topsail
+    square(mx + 1, mtop - 38, 50, 22, 5., True)                      # main course
+    square(fx_ + 1, ftop - 8, ftop - 27, 9, 2., False)              # fore topsail
+    square(fx_ + 1, ftop - 30, 58, 15, 4., True)                     # fore course
+
+    # the lateen on the mizzen: a triangle under a slanting yard, its low end forward
+    tack, peak, clew = (58, 68), (20, 124), (21, 76)
+    m = tri(X, hh, tack, peak, clew)
+    d, sl = seg_dist(X, hh, *tack, *peak)
+    L = .64 - .045 * d + .08 * np.sin(d * 1.1 + sl * 5 + 2 * (fill - 1)) - .1 * (np.floor(d + .5) % 5 == 4)
+    shade(m, L, R["crim"], R["crimw"])
+    sails_mask |= m
+    put(img, m & ~shift(m, 0, 1) & (level == 0), rim)
+    shade(line(tack[0] + 4, tack[1] - 4.5, peak[0] - 2, peak[1] + 2, .6), .55, R["wood"], R["woodw"])
+
+    # ---- tops: round baskets on the masts, with a rail
+    for txx, th_, tw in ((mx, 114, 6), (fx_, 92, 4)):
+        m = (np.abs(X - txx) <= tw - (hh < th_ - 2) * 1.) & (hh >= th_ - 3) & (hh < th_)
+        shade(m, np.where(hh >= th_ - 1, .76, .42) - .12 * (np.floor(X) % 2 == 0), R["wood"], R["woodw"])
+
+    # ---- the hull. Its rail rises in steps toward the stern (the quarterdeck, then the poop over the stern) and to
+    # the forecastle; the sheer curves up toward both ends. Below the castles it is planked, strake on strake, each
+    # lit along its upper edge (the hull is round and the moon is high), darker toward the water
+    q = np.clip((hh - 2) / 14, 0, 1)
+    stern = 21 - 6 * q * q * (3 - 2 * q) - .15 * np.clip(hh, 0, None)       # the counter sweeps aft above the water
+    stem = 127 + 15 * np.clip(hh / 30, 0, 1.25) ** .8
+    waist = 33 + sheer
+    top = np.where(X < 27, 64 + (27 - X) * .25, np.where(X < 51, 55 + (51 - X) * .05, waist))
+    top = np.where((X >= 51) & (X < 54), np.maximum(waist, 55 - (X - 51) * 7), top)       # the quarterdeck's front
+    top = np.where(X >= 104, np.minimum(48 + (X - 104) * .05, waist + (X - 103) * 5), top)  # the forecastle
+    hull = (X >= stern) & (X <= stem) & (hh <= top) & (hh > -2)
+    plank = hh - sheer * np.clip(hh / 14, 0, 1)
+    strake = np.floor(plank / 3)
+    edge_ = (plank / 3 - strake) > .66                                        # the upper row of each strake
+    L = .3 + .36 * np.clip(hh / 34, 0, 1) + .06 * (strake % 2) + .16 * edge_ + .12 * (X < stern + 2.5) - .1 * (X > stem - 3)
+    shade(hull, L, R["wood"], R["woodw"])
+    # two wales, heavy timbers along the sheer, lit along their top, and short fenders between them
+    for wh in (9, 18.5):
+        shade(hull & (np.abs(plank - wh) <= 1.1), np.where(plank > wh + .2, .95, .7), R["wood"], R["woodw"])
+        shade(hull & (np.abs(plank - wh + 1.6) <= .5), .08, R["wood"], R["woodw"])     # its shadow on the planks
+    for fxx in range(32, 126, 8):
+        shade(hull & (np.abs(X - fxx) <= .5) & (plank > 10.2) & (plank < 17.4), .62, R["wood"], R["woodw"])
+    # the castles: a band of painted red under each rail between gilded lines, dark timber below with posts
+    ends = (X < 54) | (X >= 104)
+    castle = hull & ends & (plank > 20)
+    edge2 = (hh / 3 - np.floor(hh / 3)) > .66                               # (the castles are planked straight)
+    shade(castle, .46 + .2 * edge2 + .1 * (X < stern + 2.5), R["wood"], R["woodw"])
+    shade(castle & ((np.floor(X) - 2) % 8 < 1) & (hh < top - 5), .56, R["wood"], R["woodw"])
+    band = hull & ends & (hh < top - 1) & (hh >= top - 6)
+    shade(band, .5 + .22 * (hh > top - 3) - .2 * ((np.floor(X) - 2) % 8 < 1), R["crim"], R["crimw"])
+    put(img, hull & ends & ((np.abs(hh - top + 1.5) <= .5) | (np.abs(hh - top + 6.5) <= .5)) & (level == 0), R["gold"][1])
+    put(img, hull & ends & ((np.abs(hh - top + 1.5) <= .5) | (np.abs(hh - top + 6.5) <= .5)) & (level > 0), R["gold"][3])
+    # open rails along every deck: a cap rail on posts, the sky through the gaps
+    for x0, x1 in ((0, 27), (27, 51), (54, 104), (104, 152)):
+        r = (X >= x0) & (X < x1) & (X >= stern) & (X <= stem + 1) & (hh > top) & (hh <= top + 3)
+        posts = r & ((np.floor(X) % 3 == 0) | (hh > top + 2))
+        shade(posts, np.where(hh > top + 2, .8, .5), R["wood"], R["woodw"])
+    # pavises: a row of painted shields hung along the rail of the waist, red and gold by turns, lit from above
+    sx_ = np.floor((X - 56) / 6)
+    shield = (X >= 56) & (X < 102) & ((X - 56) % 6 < 4.5) & (hh > waist - 3) & (hh <= waist + 2.5)
+    shield &= ~(((X - 56) % 6 < 1) | ((X - 56) % 6 >= 3.5)) | (hh > waist - 2)
+    shade(shield & (sx_ % 2 == 0), .62 - .3 * (hh < waist - 1), R["crim"], R["crimw"])
+    shade(shield & (sx_ % 2 == 1), .55 - .3 * (hh < waist - 1), R["gold"][:4] * .8, R["gold"])
+    put(img, shield & ~shift(shield, 0, 1) & (level == 0), rim)
+    # the forecastle juts out over the stem
+    fc = poly(X, hh, ((126, 36), (152, 43), (153, 51), (124, 51)))
+    shade(fc & ~hull, np.where(hh > 49, .7, .3 + .14 * (np.floor(hh) % 3 == 2)), R["wood"], R["woodw"])
+    put(img, fc & ~hull & (hh > 44) & (hh <= 48), R["crim"][3])
+    put(img, fc & ~hull & (np.abs(hh - 43.5) <= .5), R["gold"][1])
+    # the cold rim of the moon along the top of everything wooden
+    solid = img[..., 3] > 0
+    wood_top = solid & ~shift(solid, 0, 1) & (level == 0) & (hh < 100)
+    img[wood_top, :3] = np.clip(img[wood_top, :3] * .6 + rim * .5, 0, 255)
+
+    # ---- windows of the sterncastle: mullioned, lit from within
+    for wx, wh in cv["windows"]:
+        m = (X >= wx) & (X < wx + 4) & (hh >= wh) & (hh < wh + 5)
+        put(img, m, R["fire"][3])
+        put(img, m & (X < wx + 2) & (hh < wh + 2), R["fire"][4])
+        put(img, m & ((np.floor(X) == wx + 2) | (np.floor(hh) == wh + 2)), R["woodw"][0])
+        frame = (X >= wx - 1) & (X < wx + 5) & (hh >= wh - 1) & (hh < wh + 6) & ~m
+        put(img, frame & (hh < wh), R["gold"][1])
+    # the great lantern on its iron bracket over the stern
+    lx, lh = cv["lantern"]
+    put(img, line(lx + 1, lh - 9, lx + 6, lh - 15, .6) | line(lx + 1, lh - 9, lx + 1, lh, .5), R["iron"][2])
+    put(img, (X >= lx - 1) & (X < lx + 4) & (hh >= lh - 8) & (hh < lh - 1), R["fire"][3])
+    put(img, (X >= lx) & (X < lx + 2) & (hh >= lh - 6) & (hh < lh - 3), R["fire"][4])
+    put(img, (X >= lx - 1) & (X < lx + 4) & ((np.abs(hh - (lh - 9)) < .5) | (np.abs(hh - (lh - 1.5)) < .5)), R["iron"][2])
+    put(img, (np.abs(X - lx - 1.5) < .5) & (hh >= lh - .5) & (hh < lh + 1.5), R["iron"][2])
+
+    # ---- shrouds and ratlines: thin lines from each top down to the rail, in front of the sails; faint where they
+    # cross the cloth, and the rungs only where they are seen against the sky
+    cloth = sails_mask
+    for txx, th_, feet, base in ((mx, 112, (60, 67, 88), 33), (fx_, 90, (110, 126), 48), (zx, 100, (31, 47), 56)):
+        for fx2 in feet:
+            g = base + 5.5 * ((fx2 - 82) / 66.) ** 2 + 1
+            ln = line(txx + (1 if fx2 > txx else -1), th_ - 3, fx2, g, .45)
+            put(img, ln & ~cloth, INK, 175)
+        lo, hi = min(feet), max(feet)
+        for k in range(int(base + 5), int(th_ - 4), 4):         # ratlines: short rungs between the shrouds
+            tt = (th_ - 3 - k) / (th_ - 3 - base)
+            a0, a1 = txx + (lo - txx) * tt, txx + (hi - txx) * tt
+            put(img, (np.abs(hh - k - .5) <= .5) & (X > a0 + 1) & (X < a1 - 1) & ~cloth & (np.floor(X) % 2 == 0), INK, 120)
+
+    # ---- fire: cressets (an iron basket on a post), braziers on the deck (low and dim)
+    for fxx, fh in cv["cressets"]:
+        c0 = fxx + .5
+        put(img, (np.abs(X - c0) <= .5) & (hh < fh) & (hh > fh - 7), R["iron"][1])                 # the post
+        bk = (np.abs(X - c0) <= 1.5 + (hh - fh) * .5) & (hh >= fh) & (hh < fh + 3)                 # the iron cage
+        put(img, bk, R["fire"][2])
+        put(img, bk & (hh >= fh + 1) & (np.abs(X - c0) <= 1), R["fire"][3])
+        put(img, bk & ((np.floor(X) - np.floor(fxx)) % 2 == 1) & (hh < fh + 2), R["iron"][1])
+        put(img, bk & (hh < fh + 1), R["iron"][2])
+        fl = (np.abs(X - c0 + .5 * (hh - fh - 3)) <= 1.2 - .3 * (hh - fh - 3)) & (hh >= fh + 3) & (hh < fh + 7)
+        put(img, fl, R["fire"][3])                                                               # the flame (it also
+        put(img, fl & (hh < fh + 5) & (np.abs(X - c0) <= .5), R["fire"][4])                      # moves, in the scene)
+    for fxx, fh in cv["braziers"]:
+        put(img, (np.abs(X - fxx - .5) <= 1.5) & (hh >= fh - 1) & (hh < fh + 1), R["fire"][1])
+        put(img, (np.abs(X - fxx - .5) <= .5) & (hh >= fh) & (hh < fh + 2), R["fire"][3])
+    # the lantern at the main top
+    tx, th2 = cv["toplamp"]
+    put(img, (X >= tx + 2) & (X < tx + 4) & (hh >= th2) & (hh < th2 + 3), R["fire"][3])
+    put(img, (X >= tx + 2) & (X < tx + 3) & (hh >= th2 + 1) & (hh < th2 + 2), R["fire"][4])
+
+    # ---- the gun on the forecastle, its muzzle out over the beak, and the anchor at the cathead
+    gx, gh = cv["gun"]
+    barrel = (X >= gx - 10) & (X < gx) & (np.abs(hh - gh) <= 1 - .3 * (X > gx - 5))
+    put(img, barrel, (30, 36, 52))
+    put(img, barrel & ~shift(barrel, 0, 1), (112, 130, 166))
+    put(img, (X >= gx - 1) & (X < gx) & (np.abs(hh - gh) <= 1.2), (52, 60, 82))                  # the muzzle's ring
+    put(img, (X >= gx - 12) & (X < gx - 7) & (hh >= gh - 3) & (hh < gh - 1), R["woodw"][1])     # its carriage
+    ax_, ah = 133.5, 31
+    shank = (np.abs(X - ax_) <= .5) & (hh <= ah) & (hh > ah - 12)
+    stock = (np.abs(hh - ah + 1.5) <= .5) & (np.abs(X - ax_) <= 3.5)
+    arms = (np.abs(hh - (ah - 12 + .35 * (X - ax_) ** 2)) <= .7) & (np.abs(X - ax_) <= 4)
+    flukes = (np.abs(X - ax_) >= 3.5) & (np.abs(X - ax_) <= 4.5) & (hh > ah - 9) & (hh <= ah - 7)
+    anchor = shank | stock | arms | flukes
+    put(img, anchor, (34, 40, 58))
+    put(img, anchor & ~shift(anchor, 0, 1), (120, 138, 176))
+    put(img, shank & (np.floor(X) == np.floor(ax_)), (78, 92, 124))
+    put(img, (np.abs(X - ax_) <= .5) & (hh > ah) & (hh <= ah + 3), (34, 40, 58))     # the ring and its cable
+
+    # ---- men: small dark figures, warm on the side toward a fire
+    def man(cx, foot, facing, warm_side):
+        body = (np.abs(X - cx - .5) <= 1.) & (hh >= foot) & (hh < foot + 4)
+        head = (np.abs(X - cx - .5 - .5 * facing) <= .5) & (hh >= foot + 4) & (hh < foot + 6)
+        fig = body | head
+        put(img, fig, (14, 14, 22))
+        put(img, fig & ~shift(fig, 0, 1), (90, 104, 140))                   # the moon on head and shoulders
+        side = fig & (np.floor(X) == (np.floor(cx) + 1 if warm_side > 0 else np.floor(cx)))
+        put(img, side & ~(fig & ~shift(fig, 0, 1)), R["woodw"][2])
+        put(img, head & (np.floor(hh) == foot + 5), (52, 34, 32))
+    man(gx - 14, gh + 1, 1, -1)                     # at the gun
+    man(44, 57 + 1, 1, -1)                          # at the helm, on the quarterdeck
+    man(mx + 3, 114, -1, 1)                         # the lookout in the main top
+    man(92, 34 + 1, -1, 1)                          # in the waist, by the brazier
+
+    # ---- under the waterline: the hull's dark shape on the water, broken by the swell; a line of foam
+    for k in range(1, h - wl):
+        row = np.floor(y) == wl + k
+        mirror = (X >= 21 - 3 + k * .4) & (X <= 142 - k * 1.6)
+        keep = hash2(np.floor(X / 3), k, 12) > .2 + k * .06
+        put(img, row & mirror & keep, (4, 8, 16), 175 if k < 4 else 120 if k < 7 else 70)
+    foam = (np.floor(y) == wl) & (X >= stern) & (X <= stem + 2) & ((hash2(np.floor(X / 2 + hash2(np.floor(X / 7), 1, 2) * 3), 3, 5) > .5) | (X > stem - 8))
+    put(img, foam, FOAM, 175)
+    put(img, (np.floor(y) == wl) & (X > stem + 2) & (X < stem + 7), FOAM, 120)
+    put(img, (np.floor(y) == wl - 1) & (X > stem - 4) & (X < stem + 1), FOAM, 120)
+    return img
+
+
 # ------------------------------------------------------------------ flames, a flag, light on the water
 def flames(w, h, nfr, tongues):
     """Tongues of flame that lean and change height from frame to frame. tongues: (x, heights by frame, half width)."""
@@ -380,16 +630,17 @@ def flag(w, h, nfr):
 
 
 def reflect(w, h, nfr):
-    """A flame's light on the water: broken warm dashes, shorter and fainter with depth; each frame breaks them anew."""
+    """A flame's light on the water: broken warm dashes, short, with dark water between most rows, shorter and fainter
+    with depth; each frame breaks them anew."""
     x, y = grid(w, h)
     row = np.floor(y)
     k = row / h
     frames = []
     for f in range(nfr):
         img = blank(w, h)
-        half = (w / 2 - .5) * (1 - .5 * k) * (.5 + .5 * hash2(row, f, 3))
-        cx = w / 2 + (hash2(row, f, 8) - .5) * 2.4
-        on = (hash2(row, f + 4, 1) > .22 + .4 * k) & (np.abs(x - cx) <= half)
+        half = (w / 2 - .5) * (1 - .45 * k) * (.2 + .6 * hash2(row, f, 3))
+        cx = w / 2 + (hash2(row, f, 8) - .5) * 3.
+        on = (hash2(row, f + 4, 1) > .25 + .4 * k) & (np.abs(x - cx) <= half) & ((row % 2 == 0) | (hash2(row, f, 6) > .7))
         col = np.where(k[..., None] < .3, R["fire"][3], np.where(k[..., None] < .65, R["fire"][2], R["fire"][1]))
         img[on, :3] = col[on]
         img[on, 3] = np.where(k < .3, 175, np.where(k < .65, 120, 70))[on]
@@ -399,131 +650,261 @@ def reflect(w, h, nfr):
 
 # ------------------------------------------------------------------ the moon and the water
 def moon(d):
-    """The full moon: cold and pale, with its grey seas, a little darker along the lower right."""
+    """The full moon, with uneven grey seas and tiny crater rims."""
     x, y = grid(d, d)
     c = d / 2
     img = blank(d, d)
-    L = .92 - .3 * (np.clip(((x - c) * .6 + (y - c) * .8) / c, 0, 1) > .78)
+    radius = np.hypot(x - c, y - c)
+    dust = hash2(x, y, 19)
+    L = .92 - .17 * (radius / c) ** 2 - .23 * np.clip(((x - c) * .6 + (y - c) * .8) / c, 0, 1)
+    L += .14 * (dust - .5)
     for mx, my, rx, ry in ((.36, .34, .2, .14), (.6, .3, .12, .1), (.48, .6, .2, .13), (.26, .6, .08, .08), (.7, .56, .08, .1)):
-        L = L - .46 * ell(x, y, mx * d, my * d, rx * d, ry * d)
-    paint(img, np.hypot(x - c, y - c) <= c - .4, np.clip(L, .05, .99), R["moon"])
+        L -= (.23 + .13 * dust) * ell(x, y, mx * d, my * d, rx * d, ry * d)
+    for mx, my, r in ((.34, .61, .055), (.58, .74, .075), (.69, .43, .045)):
+        L += .24 * ell(x, y, (mx - .016) * d, (my + .016) * d, r * d, r * d)
+        L -= .30 * ell(x, y, mx * d, my * d, .72 * r * d, .72 * r * d)
+    paint(img, radius <= c - .4, np.clip(L, .05, .99), R["moon"])
     return img
 
 
-def water(w, h, n_, lmin, lmax, seed, col, crests=0.):
-    """Open water by night: faint streaks of light of every length, gathered in patches with calm water between them
-    (not in rows, and no two alike). Some of the longer ones rise a pixel in the middle and have a line of shade
-    under them: a crest. A streak that runs off one side comes in at the other, so the tile repeats every w pixels
-    without a seam."""
+def glints(w, h, seed, count, length, cols, alphas, spread=None, wrap=False):
+    """Glints of light on the water: dashes one pixel high, short at the top of the tile and longer toward its foot
+    (length: the longest at the top and at the foot). spread: None scatters them over the whole width (wrap: a
+    dash that runs off one side comes in at the other, so the tile can be laid in a row); a number gathers them
+    round the middle (its share of the half width as one standard deviation). Each dash takes one of cols and one
+    of alphas, the brighter ones more often near the top."""
     img = blank(w, h)
     rnd = random.Random(seed)
-    made = 0
-    while made < n_:
-        xx, yy = rnd.randrange(0, w), rnd.randrange(1, h - 1)
-        patch = .5 + .5 * math.sin(2 * math.pi * (xx / w * 2 + yy / h * .8) + seed) * math.sin(2 * math.pi * (xx / w * 3 - yy / h * .5) + 2 * seed)
-        if rnd.random() > .2 + .8 * patch:
-            continue
-        ln = int(lmin + (lmax - lmin) * rnd.random() ** 2.4)
-        a = 175 if rnd.random() < .08 else (120 if rnd.random() < .4 else 70)
-        crest = ln >= 12 and rnd.random() < crests
-        for i in range(ln):
-            px_ = (xx + i) % w
-            rise = 1 if crest and ln * .3 <= i < ln * .7 else 0
-            img[yy - rise, px_] = (*col, a)
-            if crest and img[yy - rise + 1, px_, 3] == 0:
-                img[yy - rise + 1, px_] = (1, 4, 12, 70)
-        made += 1
-    return img
-
-
-def path(w, h, seed, bright, dim, spread=.45):
-    """A light's path on the water: broken dashes, crowded and bright under the light, spreading out and thinning
-    toward us."""
-    img = blank(w, h)
-    rnd = random.Random(seed)
-    yy = 0.
-    while yy < h - 1:
-        t = yy / h
-        half = 3 + (w / 2 - 4) * t ** .8
-        for _ in range(1 + int(2.2 * t + rnd.random())):
-            ln = rnd.randrange(2, 4 + int(5 * t))
-            c = rnd.gauss(0, half * spread)
-            x0 = int(round(w / 2 + c - ln / 2))
+    for _ in range(count):
+        t = rnd.random() ** 1.3
+        yy = int(t * (h - 1))
+        ln = max(1, int(round(length[0] + (length[1] - length[0]) * t * rnd.uniform(.5, 1))))
+        if spread is None:
+            x0 = rnd.randrange(w)
+        else:
+            x0 = int(round(w / 2 + rnd.gauss(0, spread * w / 2) - ln / 2))
             if x0 < 0 or x0 + ln > w:
                 continue
-            near = abs(c) < half * .35
-            a = 255 if near and rnd.random() < .7 - .3 * t else (175 if rnd.random() < .6 else 120)
-            img[int(yy), x0:x0 + ln] = (*(bright if a == 255 else dim), a)
-        yy += 2 + 3.2 * t + rnd.random()
+        k = min(len(cols) - 1, int(rnd.random() ** (1 + 2 * (1 - t)) * len(cols)))
+        a = alphas[min(len(alphas) - 1, int(rnd.random() * len(alphas)))]
+        xs = (x0 + np.arange(ln)) % w if wrap else np.arange(x0, x0 + ln)
+        img[yy, xs] = (*cols[k], a)
     return img
+
+
+def sea_glints(w, h, seed, count, length, cols, alphas, crowd=1.3):
+    """A sparse field of glints for the whole width of the sea: dashes one pixel high, more of them and shorter toward
+    the top of the tile (farther off), gathered in patches by a slow product of sines that repeats every w pixels;
+    a dash that runs off one side comes in at the other, so the tile can be laid in a row. length: the longest at
+    the top and at the foot."""
+    img = blank(w, h)
+    rnd = random.Random(seed)
+    n = 0
+    while n < count:
+        t = rnd.random() ** crowd
+        x0 = rnd.randrange(w)
+        patch = (.5 + .5 * math.sin(math.tau * (2 * x0 / w + 1.3 * t + .1))) * (.55 + .45 * math.sin(math.tau * (3 * x0 / w - 2.1 * t)))
+        if rnd.random() > .15 + .85 * patch:
+            continue
+        n += 1
+        yy = int(t * (h - 1))
+        ln = max(1, int(round(length[0] + (length[1] - length[0]) * t * rnd.uniform(.4, 1))))
+        k = min(len(cols) - 1, int(rnd.random() ** 1.8 * len(cols)))
+        a = alphas[min(len(alphas) - 1, int(rnd.random() ** 1.5 * len(alphas)))]
+        img[yy, (x0 + np.arange(ln)) % w] = (*cols[k], a)
+    return img
+
+
+def starfield(x0, w, h, seed=9):
+    """More stars for the right half of the sky (from x0 in the column), far from the moon: many dim ones of one
+    pixel crowded into the painted cloud of stars, a few bright ones with four faint points. Only where the painted
+    cloud cover leaves the sky clear. (Pixels, not text: a few dozen text specks more cost a third more raster.)"""
+    import paint
+    img = blank(w, h)
+    rnd = random.Random(seed)
+    dim, bright = 0, 0
+    while dim < 110:
+        x, y = rnd.uniform(0, w - 1), rnd.uniform(2, h - 2)
+        cl = float(paint.star_cloud(np.array([x + x0]), np.array([y]))[0])
+        if rnd.random() < .08 + 3 * cl and paint.stars_ok(x + x0, y):
+            col = ((84, 98, 146), (110, 126, 176), (150, 166, 214))[min(2, int(rnd.random() ** 2 * 3))]
+            img[int(y), int(x)] = (*col, 255)
+            dim += 1
+    while bright < 14:
+        x, y = rnd.randrange(3, w - 3), rnd.randrange(3, h - 3)
+        if paint.stars_ok(x + x0, y):
+            img[y, x] = (236, 242, 255, 255)
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                img[y + dy, x + dx] = (120, 140, 196, 120)
+            bright += 1
+    return img
+
+
+# how a glint of a glittering path looks in each of the three frames of its set: 0 not there, 1 short and pale, 2 at
+# its length, 3 longer still and white. Each frame shows about as many as the next (frames 0 and 2 hold twice as
+# long as frame 1, because the frames are played forward and back), so the path is equally bright at every moment
+# while single glints come up, lengthen and go out
+LIFE = ((3, 1, 0), (0, 1, 3), (1, 3, 1), (2, 0, 2), (0, 2, 3), (3, 2, 0))
+
+
+def glitter(w, h, seed, sets, length, rows, steady=.45, spread=.45, top=3., grow=.8):
+    """A light's path on the water that glitters: a steady layer of dim dashes that never changes, and `sets` sets of
+    three frames of bright glints over it, each glint going through one of the lives in LIFE. Crowded, small and
+    many under the light (the top of the tile), longer, wider apart and fewer toward us. length: the longest dash at
+    the top and at the foot; rows: rows between dashes at the top and at the foot; steady: the share of dashes in
+    the steady layer; top: the half width at the top; grow: how the width grows toward the foot (a power of t).
+    Returns (steady layer, [[frame 0, 1, 2] per set])."""
+    rnd = random.Random(seed)
+    base = blank(w, h)
+    frames = [[blank(w, h) for _ in range(3)] for _ in range(sets)]
+    dim = ((96, 136, 190, 120), (125, 168, 216, 175), (150, 190, 232, 175))
+    pale, white, core = (168, 200, 240), (226, 238, 255), (250, 252, 255)
+    yy = 0.
+    while yy < h:
+        t = yy / h
+        half = top + (w / 2 - top - 1) * t ** grow
+        for _ in range(1 + int(2.4 * (1 - t) + rnd.random() * 1.6)):
+            ln = max(1, round(1 + (length[0] - 1 + (length[1] - length[0]) * t) * rnd.uniform(.45, 1)))
+            c = rnd.gauss(0, half * spread)
+            if abs(c) > half:
+                continue
+            x0, row = int(round(w / 2 + c - ln / 2)), int(yy)
+            if rnd.random() < steady:
+                col = dim[min(2, int(rnd.random() ** (1.5 + 2 * t) * 3))]
+                base[row, max(0, x0):max(0, min(w, x0 + ln))] = col
+                continue
+            img = frames[rnd.randrange(sets)]
+            for f, st in enumerate(LIFE[rnd.randrange(len(LIFE))]):
+                if st == 0:
+                    continue
+                l2 = (max(1, ln // 2), ln, ln + 1 + ln // 2)[st - 1]
+                a = int(round(w / 2 + c - l2 / 2))
+                img[f][row, max(0, a):max(0, min(w, a + l2))] = (*((pale, white, white)[st - 1]), 255)
+                if st == 3 and l2 > 2:
+                    img[f][row, int(round(w / 2 + c))] = (*core, 255)
+        yy += rows[0] + (rows[1] - rows[0]) * t + rnd.random() * (1 + t)
+    return base, frames
+
+
+def over(base, top):
+    """top laid over base (both sprites of one size; pixels are either empty or opaque enough to win)."""
+    out = base.copy()
+    on = top[..., 3] > 0
+    out[on] = top[on]
+    return out
 
 
 def swell(w, h):
     """The nearest water, along the bottom edge: a swell whose crests all differ in height and spacing (three trains
-    of waves of different length, added up), pale along the top, with foam on the highest. Repeats every w pixels."""
+    of waves of different length, added up), with a body: a sheen along each crest that is brightest on the highest
+    crests and fades out in the troughs (so that no line runs along the whole tile), a lighter face under it, a dark
+    body below, and foam only on the highest crests. Repeats every w pixels."""
     x, y = grid(w, h)
     xn = x / w
 
     def train(k, ph, pw):                                  # a train of waves: round crests that lean forward, wide troughs
         th = 2 * np.pi * (xn * k + ph)
         return (.5 + .5 * np.cos(th + .7 * np.sin(th))) ** pw
-    top = 10.5 - 5.2 * train(3, .13, 1.6) - 3. * train(5, .41, 1.4) - 1.6 * train(8, .77, 1.2) - 1.2 * np.sin(2 * np.pi * (xn * 2 + .7))
-    top = np.maximum(top, 1.)
-    d = y - top
+    top = 11.5 - 5.2 * train(3, .13, 1.6) - 3. * train(5, .41, 1.4) - 1.6 * train(8, .77, 1.2) - 1.2 * np.sin(2 * np.pi * (xn * 2 + .7))
+    top = np.round(np.maximum(top, 2.))
+    d = y - .5 - top                                       # rows below the crest
     img = blank(w, h)
-    put(img, d >= 0, R["sea"][1])
-    put(img, (d >= 1) & (d < 2), (22, 44, 78))
-    put(img, (d >= 0) & (d < 1), (58, 92, 142))
-    put(img, (d >= 0) & (d < 1) & (top < 6.4), (128, 166, 212))
-    put(img, (d >= 0) & (d < 1) & (top < 4.4), (206, 226, 246))            # foam on the highest crests
+    put(img, d >= 0, (6, 13, 27))
+    put(img, (d >= 0) & (d < 4.5), (9, 20, 38))
+    put(img, (d >= 0) & (d < 2), (15, 31, 54))
+    high = np.clip((10 - top) / 6, 0, 1)                   # 1 on the highest crests, 0 in the troughs
+    sheen = (d >= 0) & (d < 1) & (high > .2)
+    put(img, sheen, (34, 62, 96))
+    put(img, sheen & (high > .55), (66, 104, 146))
+    foam = (top <= 4) & (np.sin(2 * np.pi * (11 * xn + .22)) > -.05)
+    put(img, foam & (d >= 0) & (d < 1), (150, 186, 226))
+    put(img, foam & (d >= 1) & (d < 2) & (hash2(np.floor(x), 2, 9) > .5), (96, 132, 172))
     return img
 
 
 # ------------------------------------------------------------------ the skull island
-SKULL = dict(w=132, h=64, wet=3, cx=66, eye=(11., 31.))
+SKULL = dict(w=158, h=78, wet=3, cx=79, eye=(13., 37.))
 
 
 def skull_isle():
-    """The skull island, far off in the middle of the sea: a rock like a great skull standing in the water between
-    lower rocks. Fires burn in the hollows of its eyes (their flames and their light are added in the scene); the
-    gaps between its teeth are caves at the waterline."""
+    """The skull island, far off in the middle of the sea: a crag of rock worn into the shape of a great skull,
+    standing in the water between lower, jagged rocks. The moon is on its left: the left of the dome and of each crag
+    is lit, the right falls into shade. The rock is weathered: blocks of it stand forward and back, ledges run across,
+    cracks split the dome. Fires burn in the hollows of its eyes (their flames and their light are added in the scene;
+    the rock round each hollow is warm); the gaps between its teeth are caves at the waterline, a dim fire deep in the
+    mouth."""
     w, h, wet, cx = (SKULL[k] for k in ("w", "h", "wet", "cx"))
     ex, eg = SKULL["eye"]
+    k = 1.2                                                # (sizes are those of the first skull, times k)
     x, y = grid(w, h)
     gh = h - wet - y
     img = blank(w, h)
-    xq = np.floor(x / 4) * 4 + 2                           # crags: columns of rock four pixels wide, of uneven height
-    flank = np.round(21 * np.exp(-((xq - 32) / 15.) ** 2) + 11 * np.exp(-((xq - 10) / 8.) ** 2)
-                     + 25 * np.exp(-((xq - 100) / 13.) ** 2) + 9 * np.exp(-((xq - 123) / 7.) ** 2)
-                     + 3.4 * (hash2(np.floor(x / 4), 0, 5) - .5))
-    rocks = (gh <= flank) & (gh > -wet)
-    dome = ell(x, gh, cx, 35, 25, 23)
-    face = (np.abs(x - cx) <= 20 - 4 * np.clip((18 - gh) / 18., 0, 1)) & (gh <= 35) & (gh > -wet)
+    # ---- the crags beside it: jagged peaks falling away from the skull; their faces toward the moon (rising to
+    # the right) are lit, the others in shade; a few clefts run down them
+    hgt = np.zeros(w, np.float32)
+    xs = np.arange(w) + .5
+    for p_, ht, wd in ((-36, 31, 10), (-47, 22, 9), (-58, 15, 10), (-69, 8, 7), (-28, 18, 6),
+                       (36, 33, 11), (46, 24, 8), (57, 17, 10), (70, 9, 7), (29, 20, 6)):
+        hgt = np.maximum(hgt, ht * np.clip(1 - np.abs(xs - cx - p_) / wd, 0, 1) ** 1.15)
+    hgt = np.round(hgt + 3.2 * (hash2(np.floor(xs / 2), 0, 5) - .5) * (hgt > 2))
+    slope = np.gradient(np.convolve(hgt, np.ones(3) / 3, "same"))
+    H2, S2 = hgt[None, :].repeat(h, 0), slope[None, :].repeat(h, 0)
+    rocks = (gh <= H2) & (gh > -wet)
+    cleft = (np.abs((x * .8 + gh * .45) % 9 - 4.5) < .5) & (hash2(np.floor((x * .8 + gh * .45) / 9), np.floor(gh / 7), 6) > .5)
+    Lc = .26 + .3 * np.clip(S2 * .7, -1, 1) + .34 * (H2 - gh < 1.6) * (S2 > -.4) - .14 * cleft - .12 * (gh < 5)         + .08 * (hash2(np.floor(x / 3), np.floor(gh / 3), 7) > .7)
+    paint(img, rocks, np.clip(Lc, .05, .95), R["rock"])
+    # ---- the skull: a dome and a face that narrows to the jaw, round and lit from the upper left
+    dome = ell(x, gh, cx, 35 * k, 25 * k, 23 * k)
+    face = (np.abs(x - cx) <= (20 - 4 * np.clip((18 - gh / k) / 18., 0, 1)) * k) & (gh <= 35 * k) & (gh > -wet)
     skull = dome | face
-    paint(img, rocks & ~skull, .24 + .44 * (flank - gh < 1.6), R["rock"])
-    nx, ny = (x - cx) / 25., np.clip((gh - 35) / 23., -.15, 1)
+    nx, ny = (x - cx) / (25 * k), np.clip((gh - 35 * k) / (23 * k), -.15, 1)
     nz = np.sqrt(np.clip(1 - nx * nx - ny * ny, 0, 1))
-    L = .34 + .5 * (-.62 * nx + .5 * ny + .36 * nz) - .12 * (gh < 14)                # round, and lit from the upper left
-    paint(img, skull, np.clip(L, .08, .95), R["stone"])
-    img = edges(img, dark=.7, lift=1.14)
+    L = .32 + .52 * (-.66 * nx + .48 * ny + .34 * nz) - .12 * (gh < 16)
+    # weathering: blocks of rock that stand forward (lighter on their upper left) or sit back, ledges across
+    bx_, by_ = np.floor((x + 1.5 * np.floor(gh / 4)) / 4), np.floor(gh / 4)
+    blk = hash2(bx_, by_, 21)
+    L = L + .07 * (blk > .75) - .07 * (blk < .2)
+    L = L - .07 * ((gh % 8) < 1) * (hash2(np.floor(x / 7), np.floor(gh / 8), 22) > .5)
+    paint(img, skull, np.clip(L, .06, .95), R["stone"])
+    img = edges(img, dark=.7, lift=1.16)
+    # a cold rim where the moon strikes the upper left of the dome
+    rimm = skull & ~shift(skull, 0, 1) & (x < cx + 6)
+    put(img, rimm | (skull & ~shift(skull, 1, 0) & (gh > 20)), (104, 128, 168))
     dark = (3, 5, 12)
-    for sgn in (-1, 1):                                    # the eyes: hollows that droop outward, a fire in each
+    # cracks down the dome and the cheek, dark with a lit lip on their left
+    for pts in (((cx - 5, 63), (cx - 9, 55), (cx - 6, 49), (cx - 11, 42)), ((cx + 15, 59), (cx + 19, 50), (cx + 17, 44)),
+                ((cx - 24, 30), (cx - 20, 23), (cx - 22, 16)), ((cx + 4, 68), (cx + 6, 62))):
+        for (ax, ag), (bx, bg) in zip(pts, pts[1:]):
+            c_ = skull & (seg_dist(x, gh, ax, ag, bx, bg)[0] <= .5)
+            put(img, c_, R["stone"][0])
+            put(img, skull & ~c_ & shift(c_, -1, 0), R["stone"][3])
+    # ---- the brow overhangs the eyes: a band of shade under it; the hollows droop outward, a fire in each
+    for sgn in (-1, 1):
         sx = cx + sgn * ex
-        socket = ell(x, gh, sx, eg, 6.6, 6.) | ell(x, gh, sx + sgn * 2.2, eg - 2.6, 5., 4.4)
+        socket = ell(x, gh, sx, eg, 7.8, 7.2) | ell(x, gh, sx + sgn * 2.6, eg - 3., 6., 5.2)
+        brow = skull & ~socket & ell(x, gh, sx, eg + 3, 10.5, 9.5) & (gh > eg + 4)
+        img[brow, :3] = img[brow, :3] * .62
         put(img, socket, dark)
-        d = np.hypot(x - sx, (gh - eg + 3) * 1.2)
-        put(img, socket & (d < 5.4), R["fire"][0])
-        put(img, socket & (d < 3.8), R["fire"][1])
-        put(img, socket & (d < 2.2), R["fire"][2])
-        put(img, skull & ~socket & (shift(socket, 0, 1) | shift(socket, sgn, 0)), R["stonew"][2])   # the rock next to it, lit
-    put(img, tri(x, gh, (cx, 26.5), (cx - 3.8, 18.5), (cx + 3.8, 18.5)), dark)                       # the nose
-    gaps = (np.abs(x - cx) <= 16) & (gh > 1) & (gh <= 11) & ((x - cx + 17) % 5 >= 3.4)
-    cave = (np.abs(x - cx) <= 4.5) & (gh > -wet) & ((gh <= 12) | (np.hypot(x - cx, gh - 12) <= 4.5))
+        d = np.hypot(x - sx, (gh - eg + 3.5) * 1.2)
+        put(img, socket & (d < 6.4), R["fire"][0])
+        put(img, socket & (d < 4.5), R["fire"][1])
+        put(img, socket & (d < 2.6), R["fire"][2])
+        # the fire lights the underside of the brow inside the hollow, and the rim of its lower lid
+        put(img, socket & ~shift(socket, 0, 1) & (np.abs(x - sx) < 5), R["stonew"][2])
+        put(img, socket & ~shift(socket, 0, 1) & (np.abs(x - sx) < 3) & shift(socket, 0, -1), R["stonew"][3])
+        put(img, skull & ~socket & shift(socket, 0, -1) & (np.abs(x - sx) < 4.5), R["stonew"][1])
+    # the cheekbones catch the moon
+    for sgn in (-1, 1):
+        put(img, skull & (np.abs(gh - 24.5) < .5) & (np.abs(x - cx - sgn * 15) < 3) & (x < cx + 20), (92, 112, 148))
+    put(img, tri(x, gh, (cx, 32), (cx - 4.5, 22), (cx + 4.5, 22)), dark)                     # the nose
+    put(img, tri(x, gh, (cx - 1, 30), (cx - 4, 23), (cx - 1, 23)) & (x < cx - 2.5), (24, 30, 46))
+    gaps = (np.abs(x - cx) <= 19) & (gh > 1) & (gh <= 13) & ((x - cx + 20) % 6 >= 4.2)
+    cave = (np.abs(x - cx) <= 5.5) & (gh > -wet) & ((gh <= 14) | (np.hypot(x - cx, gh - 14) <= 5.5))
     put(img, gaps | cave, dark)
-    put(img, cave & (np.hypot(x - cx, gh - 3) < 4.2), R["fire"][0])                                  # a fire deep inside the mouth
-    put(img, cave & (np.hypot(x - cx, gh - 2) < 2.2), R["fire"][1])
-    for ax, ag, bx, bg in ((cx - 4, 57, cx - 8, 48), (cx - 8, 48, cx - 5, 43), (cx + 13, 50, cx + 17, 42)):    # cracks
-        put(img, skull & (seg_dist(x, gh, ax, ag, bx, bg)[0] <= .5), R["stone"][0])
+    put(img, skull & ~gaps & ~cave & (gh > 12) & (gh <= 13) & (np.abs(x - cx) <= 19), (70, 88, 122))   # the teeth's top edge
+    put(img, cave & (np.hypot(x - cx, gh - 3) < 5), R["fire"][0])                                      # a fire deep in the mouth
+    put(img, cave & (np.hypot(x - cx, gh - 2) < 2.6), R["fire"][1])
+    put(img, skull & ~cave & (np.abs(x - cx) <= 9) & (gh < 18) & (gh > 13) & (np.abs(x - cx) > 5.5), R["stonew"][0])
     solid = img[..., 3] > 0
     put(img, solid & (gh <= -1), R["rock"][0], 120)
     put(img, solid & (gh > -1) & (gh <= 0) & (hash2(np.floor(x / 3), 2, 6) > .45), FOAM, 120)
@@ -557,8 +938,10 @@ def chest(w=30, h=24):
 
 
 def watchman():
-    """A cloaked figure with a shuttered lantern, looking out to sea (to the left)."""
-    rows = (
+    """A cloaked figure looking out to sea (to the left), a lantern in his hand, in three frames of a slow walk: the
+    hem of the cloak and the lantern swing. (He walks the jetty in the scene; standing, the same frames read as the
+    cloak stirring in the wind.)"""
+    body = (
         "....mk...",
         "...mKKk..",
         "..mKKKk..",
@@ -567,38 +950,98 @@ def watchman():
         "..mKKKk..",
         ".mKKKKKk.",
         ".mKKKKKk.",
-        "imKKKKKk.",
-        "imKKKKKk.",
-        "tmKKKKKk.",
-        "tmKKKKKk.",
         ".mKKKKKk.",
-        ".mKKKKKkk",
-        "mKKKKKKKk",
-        "kkkkkkkkk",
+        ".mKKKKKk.",
+        ".mKKKKKk.",
+        ".mKKKKKk.",
+        ".mKKKKKk.",
     )
-    key = {"k": (9, 12, 24), "K": (26, 34, 58), "m": (70, 90, 128), "f": (148, 150, 170), "i": (40, 48, 70), "t": (28, 110, 118)}
-    return pix(rows, key)
+    hems = (("mKKKKKKk.", "mKKKKKKkk", "kk.kk.kkk"),
+            (".mKKKKKkk", "mKKKKKKKk", "kkk.kkkk."),
+            (".mKKKKKkk", ".mKKKKKKk", ".kkk.kkkk"))
+    key = {"k": (9, 12, 24), "K": (26, 34, 58), "m": (70, 90, 128), "f": (148, 150, 170), "i": (40, 48, 70),
+           "l": tuple(R["fire"][3]), "L": tuple(R["fire"][4])}
+    frames = []
+    for f, hem in enumerate(hems):
+        rows = [r for r in body + hem]
+        for j, ch in zip(range(8 + (f == 1), 12 + (f == 1)), "illL"):        # the lantern, at his seaward hand
+            rows[j] = ch + rows[j][1:]
+        frames.append(pix(rows, key))
+    return frames
 
 
-PORT = dict(w=172, h=160, wl=150,
-            door=(128., 47.), win=(149.5, 41.), chest=(31., 27.), flag=(134, 146), smoke=(159., 94.), man=(9.5, 27.), fire=(120., 141.))
+def deckhand():
+    """A man on the carrack's deck with a lantern, walking toward the bow (to the right). Only his upper body shows
+    over the shields along the rail, so he needs no frames of a walk. (Every animated element costs style work in
+    every frame.)"""
+    rows = (".hh..", ".hf..", "kKKk.", "kKKKi", ".KKkL", ".KK.l", ".k.k.")
+    return pix(rows, {"h": (90, 104, 140), "f": tuple(R["woodw"][2]), "k": (14, 14, 22), "K": (30, 28, 40),
+                      "i": tuple(R["iron"][2]), "l": tuple(R["fire"][3]), "L": tuple(R["fire"][4])})
+
+
+def sparks(w=16, h=34, seed=5):
+    """Sparks over the beacon's fire, in three frames: in each, a few at other heights, drifting to the right (down
+    the wind) as they rise, yellow and bright low down, red and dim high up, the highest going out. Played forward
+    and back, they read as sparks that keep flying up out of the basket."""
+    rnd = random.Random(seed)
+    frames = []
+    for f in range(3):
+        img = blank(w, h)
+        for _ in range(5):
+            t = rnd.random()
+            yy = int((1 - t) * (h - 1))
+            xx = min(w - 1, int(3 + t * (w - 6) * rnd.uniform(.5, 1) + rnd.uniform(-2, 2)))
+            img[yy, xx] = (*R["fire"][4 if t < .3 else 3 if t < .65 else 2], 255 if t < .65 else 175)
+        frames.append(img)
+    return frames
+
+
+def gull(f):
+    """A gull wheeling, seen from below, wings in frame f of three beats (up, the bent M of a glide, down): pale
+    above, warmed from below by fire light (the scene keeps them near the fires)."""
+    rows = (("L.........L", ".L.......L.", "..L.....L..", "..wLL.LLw..", "....wBw....", ".....u....."),
+            ("...........", ".LL.....LL.", "L..L...L..L", "...wLBLw...", ".....u.....", "..........."),
+            ("...........", "...........", "...LLBLL...", "..Lw.u.wL..", ".L.......L.", "L.........L"))[f]
+    return pix(rows, {"L": (186, 198, 222), "B": (236, 240, 248), "w": tuple(R["canvasw"][2]), "u": tuple(R["canvasw"][3])})
+
+
+def door():
+    """The tavern's doorway (PORT's door, 9 x 18) standing open: the room's light, brighter toward the lamp inside,
+    the leaf thrown back against the jamb."""
+    x, y = grid(9, 18)
+    img = blank(9, 18)
+    L = .98 - .045 * np.hypot(x - 6, (y - 6) * .8) - .25 * (y > 14)
+    paint(img, x > 0, np.clip(L, .3, .99), R["fire"])
+    put(img, x < 2, R["woodw"][1])                                  # the leaf, seen edge on
+    put(img, (x < 2) & (np.floor(y) % 4 == 1), R["woodw"][0])
+    return img
+
+
+PORT = dict(w=222, h=190, wl=182,
+            fire=(192., 158.), flag=(203, 172), win=(196., 46.), door=(168., 50.), sign=(196., 57.),
+            chest=(141., 26.), man=(100.5, 26.), smoke=(214., 98.), lamps=((3.5, 34.), (63.5, 33.)), gun=(91., 32.),
+            steps=(104, 124))
 
 
 def port():
-    """The old port on the shore at the right, built of wood on a little stone. From the left: a jetty on piles (a
-    mooring post at its head, where the watchman stands; a ladder; the hoard, an open chest of gold; a barrel),
-    steps up to a terrace of cut stone with a gun on it; on the terrace a tavern of planks under a shingled roof: a
-    door with a lantern over it, two lit windows, a stone chimney. Behind them the land: a dark hill rising to the
-    right edge, a palm leaning from its slope, and on its top the beacon, an early lighthouse: a timber tower braced
-    crosswise on a stone footing, a railed platform with a pole for the black flag, and on it an iron basket for the
-    fire (the flames are a sprite of their own). Coordinates: x from the sprite's left edge, gh the height above the
-    water. PORT gives the places the scene hangs its lights on."""
+    """The old port on the shore at the right, built of wood on a little stone; the moon lights it from the left,
+    its fires from within. From the left: a jetty on piles running out to sea, with a skiff moored at its head, a
+    lantern on a post at each end, a boathouse, nets hung up to dry, crates and a barrel; steps up to a terrace of cut
+    stone, whose front has a flight of steps down to the water where the rowing boat lands. On the terrace the
+    watchman (a sprite of his own: he walks), a gun, the hoard (an open chest of gold, its lid thrown back) and the tavern: walls of planks under a
+    roof of shingles, two lit windows, a door with a lantern over it, a sign on a bracket, a stone chimney. A palm
+    leans out over the water. Behind them a dark hill of rock and scrub rising to the right edge, rimmed by the moon
+    and warmed at its top by the beacon, the early lighthouse: a timber tower of four legs braced crosswise on a
+    stone footing, with a ladder, a railed platform, an iron basket for the fire (its flames are a sprite of their
+    own) and a pole for the black flag. Coordinates: x from the sprite's left edge, gh the height above the water.
+    PORT gives the places the scene hangs its lights on."""
     w, h, wl = PORT["w"], PORT["h"], PORT["wl"]
     x, y = grid(w, h)
     gh = wl - y
     img = blank(w, h)
-    mat = np.zeros((h, w), np.int8)         # 1 wood, 2 cut stone, 3 rock
+    mat = np.zeros((h, w), np.int8)         # 1 wood, 2 cut stone, 3 rock, 4 leaves, 5 shingles
     Lv = np.zeros((h, w), np.float32)
+    rim = np.array((110, 130, 168.))
 
     def lay(mask, L, m):
         mat[mask] = m
@@ -607,100 +1050,194 @@ def port():
     def box(x0, x1, g0, g1):
         return (x >= x0) & (x < x1) & (gh > g0) & (gh <= g1)
 
-    def blocks(g0, ht, wd):
+    def blocks(g0, ht, wd, off=0):
         row = np.floor((gh - g0) / ht)
-        return ((gh - g0) % ht < 1) | ((x + (row % 2) * (wd // 2)) % wd < 1)
+        return ((gh - g0) % ht < 1) | ((x + off + (row % 2) * (wd // 2)) % wd < 1)
 
-    # ---- the land behind the port: a hill rising to the right edge, its top in the moonlight; a palm on its slope
-    th = np.clip((np.floor(x / 3) * 3 - 78) / 32., 0, 1)
-    hill = np.round(28 + 56 * th * th * (3 - 2 * th) + 8 * np.clip((x - 120) / 52., 0, 1) + 2.6 * (hash2(np.floor(x / 3), 2, 7) - .5))
-    lay((gh <= hill) & (gh > 20) & (x >= 78), np.clip(.2 + .5 * (hill - gh < 1.6), .05, .9), 3)
-    px_, pg = 63, 55                                                       # the palm's crown
-    trunk = (seg_dist(x, gh, 72, 20, 68, 40)[0] <= 1.1) | (seg_dist(x, gh, 68, 40, px_, pg)[0] <= 1.)
-    lay(trunk, np.where((np.floor(gh / 3) % 2 == 0), .62, .4), 1)
-    for ang, ln in ((200, 13), (165, 14), (130, 12), (95, 11), (55, 12), (20, 13), (-15, 11)):      # fronds, drooping
-        a = math.radians(ang)
-        ex_, eg_ = px_ + ln * math.cos(a), pg + ln * math.sin(a) * .8
-        mx_, mg_ = px_ + ln * .55 * math.cos(a), pg + ln * .55 * math.sin(a) * .8 + 4
-        frond = (seg_dist(x, gh, px_, pg, mx_, mg_)[0] <= .9) | (seg_dist(x, gh, mx_, mg_, ex_, eg_ - 2)[0] <= .8)
-        lay(frond, .5, 4)
-    # ---- the shore: rock rising from the water to the right, and a terrace of cut stone
-    t = np.clip((x - 56) / 22., 0, 1)
-    ground = 27 * t * t * (3 - 2 * t) + 3 * np.clip((x - 82) / 90., 0, 1) + 1.4 * (hash2(np.floor(x / 4), 1, 3) - .5) * (x < 76)
-    lay((gh <= ground) & (gh > -10) & (x > 52), np.clip(.26 + .46 * (ground - gh < 1.6) + .12 * (np.floor(gh / 5) % 2 == 0), .05, .9), 3)
-    lay(box(76, w, 14, 28), .5 - .18 * blocks(14, 7, 12) + .34 * (gh > 27), 2)
-    # ---- the beacon on the hill: a stone footing, a timber tower braced crosswise, a railed platform, the flag's pole
-    lay(box(108, 132, 78, 86), .56 - .18 * blocks(78, 4, 10) + .3 * (gh > 85), 2)
-    bay = (gh - 86) % 14
-    u = (x - 113) / 14.
-    lay(box(113, 127, 86, 128) & ((np.abs(bay / 14 - u) < .08) | (np.abs(bay / 14 - 1 + u) < .08)), .34, 1)
-    lay(box(110, 113, 86, 128) | box(127, 130, 86, 128) | (box(113, 127, 86, 128) & (bay < 1.5)), np.where(x < 111, .76, .5), 1)
-    lay(box(106, 134, 128, 131), np.where(gh > 130, .86, .4), 1)
-    lay(box(106, 134, 135, 136) | (box(106, 134, 131, 136) & (((x - 106) % 9 < 1) | (x >= 133))), .6, 1)
-    lay(box(133, 134, 136, 147), .5, 1)
-    # ---- the tavern
-    lay(box(120, w, 28, 54), .46 - .16 * ((x - 120) % 5 < 1), 1)           # planks
-    lay(box(120, 122, 28, 54), .64, 1)
-    lay(box(120, w, 28, 29.5) | box(120, w, 52.5, 54), .28, 1)
-    lay(box(123, 133, 28, 44), .62, 1)                                    # the door in its frame
-    lay(box(124, 132, 28, 43), .14 + .08 * ((x - 124) % 3 < 1), 1)
-    win = box(138, 146, 36, 46) | box(153, 161, 36, 46)
-    lay((box(137, 147, 35, 47) | box(152, 162, 35, 47)) & ~win, .64, 1)
-    ridge = 78 - 1.2 * np.sin((x - 127) / 14.)                            # the roof: its ridge sags a little
-    hip = x - 115 - (gh - 54) * .5                                        # distance in from its hipped end
-    rowi = np.floor((gh - 54) / 4)
-    Lr = .26 + .07 * rowi - .14 * ((gh - 54) % 4 < 1) - .08 * ((x + rowi * 3) % 6 < 1) + .4 * (ridge - gh < 1.5) + .3 * (hip < 1.5)
-    lay((gh > 54) & (gh <= ridge) & (hip >= 0), np.clip(Lr, .05, .95), 1)
-    lay(box(156, 162, 74, 90), .5 - .18 * ((gh - 74) % 4 < 1), 2)          # the chimney
-    lay(box(155, 163, 90, 92), .74, 2)
-    # ---- the jetty
-    for px_, up in ((4, 24), (28, 13), (54, 13)):                         # piles; the first stands on as a mooring post
-        m = (x >= px_) & (x < px_ + 3) & (gh <= up) & (gh > -10)
-        lay(m, np.where(x < px_ + 1, .72, np.where(x < px_ + 2, .5, .28)), 1)
-    lay(box(4, 57, 5, 6.2), .3, 1)                                        # a brace
-    lay(box(4, 7, 19.5, 21.5), .8, 1)                                     # a turn of rope
-    rails = (np.abs(x - 17.5) <= .5) | (np.abs(x - 21.5) <= .5)
-    lay((gh > -4) & (gh <= 16) & (rails | ((x > 17) & (x < 22) & (gh % 3 < 1))), .55, 1)       # the ladder
-    lay(poly(x, gh, ((58, 13), (58, 16), (76, 28), (76, 24))), .34, 1)    # the steps
-    for i in range(4):
-        lay(box(58 + 4.5 * i, 64 + 4.5 * i, 18 + 3 * i, 19 + 3 * i), .82, 1)
-    lay(box(2, 60, 13, 16), np.where(gh > 15, .86 - .24 * (x % 6 < 1), np.where(gh > 14, .5, .22)), 1)   # the deck
-    tb = (gh - 16) / 13.                                                  # a barrel
-    ub = (x - 52) / 5.
-    hoop = (np.abs(tb - .22) < .05) | (np.abs(tb - .78) < .05)
-    lay((tb > 0) & (tb <= 1) & (np.abs(ub) <= .8 + .2 * np.sin(np.pi * np.clip(tb, 0, 1))),
-        np.clip(.66 - .3 * ub - .26 * ub * ub - .12 * (np.floor(x - 52) % 3 == 0) - .3 * hoop, .06, .9), 1)
-    lay(box(78, 86, 28, 31), .5, 1)                                       # the gun's carriage
-    # ---- fire light: the beacon's fire on the tower's head, the lantern over the door, the windows
-    level = np.zeros((h, w), np.int8)
+    def line(ax, ag, bx, bg, wd=.5):
+        return seg_dist(x, gh, ax, ag, bx, bg)[0] <= wd
+
     fx, fg = PORT["fire"]
-    for (lx, lg), r2, r1 in (((fx, fg - 2), 9., 20.), (PORT["door"], 2.6, 7.), ((142, 41), 5.2, 8.5), ((157, 41), 5.2, 8.5)):
-        d = np.hypot(x - lx, gh - lg)
+    # ---- the hill: rock rising to the right edge in ledges, a flat top for the beacon; scrub on its slopes
+    xs = np.floor(x / 3) * 3
+    th = np.clip((xs - 96) / 78., 0, 1)
+    hill = 30 + 74 * th * th * (3 - 2 * th) + 3 * np.clip((x - 176) / 46., 0, 1) + 3.2 * (hash2(np.floor(x / 3), 2, 7) - .5)
+    hill = np.round(hill)
+    rock = (gh <= hill) & (gh > 20) & (x >= 90)
+    dep = hill - gh + 4 * hash2(np.floor(x / 11), 4, 3)                                  # depth under the crest
+    lip = (dep % 9 < 1.2) & (dep > 3)                                                      # a ledge's lit lip
+    crack = (np.abs((x + .35 * gh) % 13 - 6) < .5) & (hash2(np.floor((x + .35 * gh) / 13), np.floor(gh / 6), 5) > .55)
+    Lr = (.24 + .26 * np.exp(-dep / 14.) + .5 * (hill - gh < 1.6) + .34 * lip - .12 * (dep % 9 > 6) - .18 * crack
+          + .08 * (hash2(np.floor(x / 5), np.floor(gh / 4), 8) > .6) + .1 * (x < 140))
+    lay(rock, np.clip(Lr, .05, .92), 3)
+    # scrub: dark round bushes along the slope, lit along their tops
+    for bx, bg, br in ((112, 44, 4.5), (122, 57, 5.5), (139, 75, 4.5), (150, 87, 6), (165, 99, 4), (214, 108, 5.5), (172, 104, 3.5)):
+        rag = 1 + .35 * (hash2(np.floor(x / 2), np.floor(gh / 2), int(bx)) - .5)
+        bush = (((x - bx) / br) ** 2 + ((gh - bg) / (br * .7)) ** 2 <= rag) & (gh > bg - br * .5)
+        lay(bush, np.clip(.35 + .5 * ((gh - bg) / (br * .7)) - .2 * (hash2(np.floor(x), np.floor(gh), 9) > .7), .05, .95), 4)
+
+    # ---- the beacon on the hill top: a stone footing, four timber legs braced crosswise, a ladder, a railed
+    # platform, the iron fire basket and the flag's pole
+    lay(box(177, 208, 104, 113), .52 - .2 * blocks(104, 3, 8) + .3 * (gh > 112) + .14 * (x < 179), 2)
+    legs = (np.abs(x - (180 + (gh - 113) * .12)) <= 1.) | (np.abs(x - (204 - (gh - 113) * .12)) <= 1.)
+    inner = (np.abs(x - (187 + (gh - 113) * .05)) <= .5) | (np.abs(x - (197 - (gh - 113) * .05)) <= .5)
+    tower = (gh > 113) & (gh <= 152)
+    lay(tower & legs, np.where(x < 192, .8, .48), 1)
+    lay(tower & inner & ~legs, .36, 1)
+    bay = (gh - 113) % 13
+    u = (x - 181) / 22.
+    brace = tower & (x > 180) & (x < 204) & ((np.abs(bay / 13 - u) < .07) | (np.abs(bay / 13 - 1 + u) < .07))
+    lay(brace & ~legs, .5, 1)
+    lay(tower & (bay < 1.2) & (x > 179) & (x < 205), .62, 1)
+    ladder = tower & ((np.abs(x - 207.5) <= .5) | (np.abs(x - 210.5) <= .5) | ((x > 207) & (x < 211) & (gh % 3 < 1)))
+    lay(ladder | (box(207, 211, 104, 113) & ((np.abs(x - 207.5) <= .5) | (np.abs(x - 210.5) <= .5))), .6, 1)
+    lay(box(176, 210, 152, 155), np.where(gh > 154, .86, .42), 1)                          # the platform
+    lay(box(176, 210, 159, 160) | (box(176, 210, 155, 160) & (((x - 176) % 6 < 1) | (x >= 209))), .62, 1)   # its rail
+    lay(box(203, 204, 155, 176), .55, 1)                                                     # the flag's pole
+
+    # ---- the shore: the terrace of cut stone, its front a quay wall down to the water, with steps cut into it
+    bv = hash2(np.floor((x + (np.floor((gh + 10) / 6) % 2) * 6) / 12), np.floor((gh + 10) / 6), 13)   # each block its own tone
+    lay(box(84, w, -10, 26), .4 + .14 * (bv > .7) - .1 * (bv < .2) - .18 * blocks(-10, 6, 12) + .36 * (gh > 25)
+        + .16 * (x < 86) - .16 * (gh < 4), 2)
+    s0, s1 = PORT["steps"]
+    nst = 8
+    stop = (np.clip(np.floor((x - s0) / ((s1 - s0) / nst)), 0, nst - 1) + 1) * 26 / nst      # each step's top
+    cut = (x >= s0) & (x < s1) & (gh <= 26) & (gh > -1)
+    lay(cut & (gh > stop), .1 + .1 * (x < s0 + 1), 2)                                      # the shade of the cut
+    lay(cut & (gh <= stop) & (gh > stop - 1), .86, 2)                                      # the treads, lit
+    lay(cut & (gh <= stop - 1), .4 - .14 * ((x - s0) % ((s1 - s0) / nst) < 1), 2)
+
+    # ---- the tavern: plank walls, a door with a lantern over it, two lit windows, a shingled roof, a chimney
+    lay(box(158, w, 26, 64), .46 - .18 * ((x - 158) % 5 < 1) + .16 * (x < 160), 1)
+    lay(box(158, w, 26, 28) | box(158, w, 62, 64), .3, 1)
+    lay(box(163, 174, 26, 45), .66, 1)                                                      # the door's frame
+    lay(box(164, 173, 26, 44), .14 + .08 * ((x - 164) % 3 < 1), 1)
+    winm = box(180, 192, 38, 50) | box(200, 212, 38, 50)
+    lay((box(179, 193, 37, 51) | box(199, 213, 37, 51)) & ~winm, .66, 1)
+    lay(box(178, 194, 35, 37) | box(198, 214, 35, 37), .8, 1)                               # the sills
+    ridge = 90 - 1.2 * np.sin((x - 160) / 14.)
+    hip = x - 152 - (gh - 64) * .55                                                         # in from its hipped end
+    rowi = np.floor((gh - 64) / 4)
+    sh = (gh > 64) & (gh <= ridge) & (hip >= 0) & (x < w)
+    Lsh = .3 + .05 * rowi - .16 * ((gh - 64) % 4 < 1) - .1 * ((x + rowi * 3) % 6 < 1) + .4 * (ridge - gh < 1.5) + .34 * (hip < 1.5)
+    lay(sh, np.clip(Lsh, .05, .95), 5)
+    lay(box(152, w, 63, 65) & (hip >= -2), .7, 1)                                          # the eaves
+    lay(box(210, 218, 84, 100), .5 - .2 * ((gh - 84) % 4 < 1) + .2 * (x < 212), 2)            # the chimney
+    lay(box(209, 219, 100, 102), .74, 2)
+    # the sign: a board hung from a bracket beside the door
+    sx_, sg_ = PORT["sign"]
+    lay(line(sx_ - 3, sg_ + 5, sx_ + 3, sg_ + 5, .5), .6, 1)
+    lay(box(sx_ - 3, sx_ + 3, sg_ - 3, sg_ + 3), .62 - .3 * (gh <= sg_ - 2), 1)
+
+    # ---- the jetty: piles, a deck, a brace; a boathouse on it; nets; crates and a barrel; steps up to the terrace
+    for px_, up in ((2, 33), (18, 14), (34, 14), (50, 14), (63, 33), (76, 14)):
+        m = (x >= px_) & (x < px_ + 3) & (gh <= up) & (gh > -10)
+        lay(m, np.where(x < px_ + 1, .74, np.where(x < px_ + 2, .5, .28)), 1)
+    lay(box(2, 79, 4, 5.5) | (line(5, 5, 19, 12, .5) | line(37, 12, 51, 5, .5)), .3, 1)
+    lay(box(0, 86, 12, 15), np.where(gh > 14, .88 - .26 * (x % 6 < 1), np.where(gh > 13, .52, .22)), 1)   # the deck
+    lay(poly(x, gh, ((78, 13), (78, 16), (88, 27), (88, 23))), .32, 1)                       # steps up to the terrace
+    for i in range(3):
+        lay(box(78 + 3.5 * i, 83 + 3.5 * i, 17 + 3 * i, 18 + 3 * i), .82, 1)
+    # the boathouse: a plank shed with a gable roof, its door open on the dark
+    lay(box(26, 52, 15, 34), .44 - .18 * ((x - 26) % 4 < 1) + .2 * (x < 28), 1)
+    lay(box(32, 44, 15, 29), .08, 1)
+    roof = (gh > 33) & (gh <= 44 - np.abs(x - 39) * .55) & (x >= 23) & (x < 56)
+    lay(roof, np.clip(.36 + .08 * np.floor((gh - 33) / 3) - .16 * ((gh - 33) % 3 < 1) + .4 * (x < 39) * (44 - np.abs(x - 39) * .55 - gh < 1.4), .05, .95), 5)
+    # nets hung on a pole to dry
+    lay(box(55, 74, 28, 29), .6, 1)
+    net = (x >= 56) & (x < 73) & (gh > 15 + 4 * np.sin(np.pi * (x - 56) / 17)) & (gh <= 28) & (((x + gh) % 3 < 1) | ((x - gh) % 3 < 1))
+    lay(net, .5, 1)
+    # crates, and a barrel on the deck
+    for cx0, cg0, cs in ((6, 15, 7), (13, 15, 6), (8, 22, 6)):
+        m = box(cx0, cx0 + cs, cg0, cg0 + cs)
+        lay(m, .52 + .3 * (gh > cg0 + cs - 1) + .12 * (x < cx0 + 1) - .2 * ((x - cx0 == cs // 2) | (gh - cg0 == cs // 2 + .5)), 1)
+    tb = (gh - 15) / 11.
+    ub = (x - 70) / 4.5
+    hoop = (np.abs(tb - .22) < .06) | (np.abs(tb - .78) < .06)
+    lay((tb > 0) & (tb <= 1) & (np.abs(ub) <= .8 + .2 * np.sin(np.pi * np.clip(tb, 0, 1))) & ~net,
+        np.clip(.66 - .3 * ub - .26 * ub * ub - .12 * (np.floor(x - 70) % 3 == 0) - .3 * hoop, .06, .9), 1)
+    # the gun on the terrace, pointing out to sea, on its carriage
+    gx, gg = PORT["gun"]
+    lay(box(gx - 3, gx + 9, 26, 30), .5 - .2 * (gh < 28), 1)
+    # the palm, leaning out over the water from the corner of the terrace
+    pcx, pcg = 62, 74
+    trunk = (seg_dist(x, gh, 83, 14, 77, 46)[0] <= 1.2) | (seg_dist(x, gh, 77, 46, pcx + 2, pcg)[0] <= 1.)
+    lay(trunk, np.where((np.floor(gh / 3) % 2 == 0), .66, .4), 1)
+    for ang, ln in ((205, 15), (170, 16), (138, 13), (105, 12), (70, 13), (35, 15), (2, 13), (-25, 11)):
+        a = math.radians(ang)
+        ex_, eg_ = pcx + ln * math.cos(a), pcg + ln * math.sin(a) * .8
+        mx_, mg_ = pcx + ln * .55 * math.cos(a), pcg + ln * .55 * math.sin(a) * .8 + 4
+        frond = (seg_dist(x, gh, pcx, pcg, mx_, mg_)[0] <= 1.) | (seg_dist(x, gh, mx_, mg_, ex_, eg_ - 3)[0] <= .8)
+        lay(frond, .45 + .3 * (ang > 90) * (ang < 200), 4)
+
+    # ---- fire light: the beacon's fire, the door's lantern, the windows, the jetty's lanterns, the hoard
+    level = np.zeros((h, w), np.int8)
+    for (lx, lg), r2, r1, sq in (((fx, fg - 2), 14., 30., 1.1), (PORT["door"], 3., 7., 1.1), (PORT["lamps"][0], 4., 9., 1.1),
+                                 (PORT["lamps"][1], 4., 9., 1.1), ((PORT["chest"][0], 27), 0., 16., 3.)):
+        d = np.hypot(x - lx, (gh - lg) * sq)
         level = np.maximum(level, np.where(d <= r2, 2, np.where(d <= r1, 1, 0)).astype(np.int8))
-    for m_, cold, warm in ((1, R["wood"], R["woodw"]), (2, R["stone"], R["stonew"]), (3, R["rock"], R["stonew"]), (4, LEAF, LEAF)):
+    for wx0, wx1 in ((180, 192), (200, 212)):                                               # round the windows: square
+        d = np.maximum(np.maximum(wx0 - x, x - wx1), np.maximum(38 - gh, gh - 50))
+        level = np.maximum(level, np.where(d <= 1.5, 2, np.where(d <= 4, 1, 0)).astype(np.int8))
+    # the beacon's light falls on the roof below it and on the top of the hill
+    db = np.hypot(x - fx, gh - fg)
+    level = np.maximum(level, ((mat == 5) & (db < 82)).astype(np.int8) + ((mat == 5) & (db < 74)))
+    level = np.maximum(level, ((mat == 3) & (hill - gh < 5) & (db < 50)).astype(np.int8))
+    shingle, shinglew = ramp("#0a0c16 #171a2a #2a2a3e #433b4e #66535a"), ramp("#3a1a14 #66301a #924c22 #c07030 #e8a050")
+    for m_, cold, warm in ((1, R["wood"], R["woodw"]), (2, R["stone"], R["stonew"]), (3, R["rock"], R["stonew"]),
+                           (4, LEAF, LEAF), (5, shingle, shinglew)):
         sel = mat == m_
         img[sel, :3] = lit(cold, warm, Lv, level)[sel]
         img[sel, 3] = 255
-    img = edges(img, dark=.68, lift=1.14)
-    put(img, (mat > 0) & (gh <= -1), R["wood"][0], 120)                   # under water
+    img = edges(img, dark=.66, lift=1.12)
+    # the moon's rim along the upper left of everything that is not in fire light
+    solid = img[..., 3] > 0
+    top_ = solid & ~shift(solid, 0, 1) & (level == 0) & (mat != 4)
+    img[top_, :3] = np.clip(img[top_, :3] * .55 + rim * .55, 0, 255)
+    left_ = solid & ~shift(solid, 1, 0) & ~top_ & (level == 0) & (mat != 4) & (gh > 20)
+    img[left_, :3] = np.clip(img[left_, :3] * .7 + rim * .3, 0, 255)
+    fr_top = (mat == 4) & ~shift(mat == 4, 0, 1)
+    put(img, fr_top, (58, 96, 98))
+    put(img, (mat > 0) & (gh <= -1), R["wood"][0], 120)                                     # under water
     put(img, (mat > 0) & (gh > -1) & (gh <= 0) & (hash2(np.floor(x / 2), 4, 6) > .4), FOAM, 120)
-    # ---- lit glass, the lantern, the fire basket, the gun, the hoard, the watchman
-    put(img, win, R["fire"][3])
-    put(img, win & ((np.abs(x - 141.5) < .5) | (np.abs(x - 156.5) < .5) | (np.abs(gh - 40.5) < .5)), R["wood"][1])
+
+    # ---- lit glass, lanterns, the fire basket, the gun's barrel, the skiff, the hoard, the watchman
+    put(img, winm, R["fire"][3])
+    put(img, winm & ((np.abs(x - 186) < .5) | (np.abs(x - 206) < .5) | (np.abs(gh - 44.5) < .5)), R["woodw"][0])
+    put(img, winm & (gh <= 41) & ((x < 183) | ((x >= 200) & (x < 203))), R["fire"][4])
     dx, dg = PORT["door"]
-    put(img, box(dx - 1, dx + 1, dg - 1.5, dg + 1.5), R["fire"][3])
-    put(img, box(dx - 1, dx, dg - .5, dg + .5), R["fire"][4])
-    put(img, box(dx - 2, dx + 2, dg + 1.5, dg + 2.5), INK)
-    put(img, box(fx - .5, fx + .5, 131, 136), INK)
-    bk = (gh > 136) & (gh <= fg) & (np.abs(x - fx) <= 4 + (gh - 136) * .5)
-    img[bk, :3] = np.where(hash2(np.floor(x), np.floor(gh), 3)[..., None] > .5, R["fire"][3], R["fire"][2])[bk]
-    img[bk, 3] = 255
-    put(img, bk & ((np.floor(x - fx + .5) % 3 == 0) | (gh <= 137)), R["iron"][1])
-    gun = seg_dist(x, gh, 87, 33.2, 74.5, 34.8)
-    put(img, (gun[0] <= 1.5) | ell(x, gh, 87.5, 33.2, 1.8, 2.3), (44, 56, 84))
-    put(img, seg_dist(x, gh, 87, 34.2, 74.5, 35.8)[0] <= .55, (124, 144, 180))
-    put(img, box(79, 80, 28, 29) | box(84, 85, 28, 29), R["iron"][2])
-    for sprite, x0, base in ((chest(), 16, 16), (watchman(), 5, 16)):
+    put(img, box(dx - 1, dx + 2, dg - 1.5, dg + 2), R["fire"][3])
+    put(img, box(dx - 1, dx, dg - .5, dg + 1), R["fire"][4])
+    put(img, box(dx - 2, dx + 3, dg + 2, dg + 3), INK)
+    for lx, lg in PORT["lamps"]:
+        put(img, box(lx - 1.5, lx + 1.5, lg - 3, lg + 1), R["fire"][3])
+        put(img, box(lx - .5, lx + .5, lg - 2, lg), R["fire"][4])
+        put(img, box(lx - 2, lx + 2, lg + 1, lg + 2) | box(lx - 2, lx + 2, lg - 4, lg - 3), INK)
+    # the fire basket: an iron bowl of bars on a short post, wider at its mouth, embers glowing through the bars
+    put(img, box(fx - .5, fx + .5, 155, 158), R["iron"][1])
+    bk = (gh > 157) & (gh <= 164) & (np.abs(x - fx) <= 2.5 + (gh - 157) * .55)
+    put(img, bk, R["fire"][2])
+    put(img, bk & (gh > 160) & (np.abs(x - fx) <= 2.5 + (gh - 160) * .5), R["fire"][3])
+    put(img, bk & (gh > 162) & (np.abs(x - fx) <= 3) & (hash2(np.floor(x), 1, 3) > .4), R["fire"][4])
+    put(img, bk & ((np.floor(x - fx + .5) % 2 == 0) & (gh <= 162) | (gh <= 158)), R["iron"][1])
+    put(img, bk & (gh > 163), R["iron"][2])                                                 # its rim
+    barrel = (seg_dist(x, gh, gx + 6, 31.2, gx - 7, 33.2)[0] <= 1.4) | ell(x, gh, gx + 6.5, 31.2, 1.8, 2.2)
+    put(img, barrel, (34, 42, 64))
+    put(img, seg_dist(x, gh, gx + 6, 32.4, gx - 7, 34.4)[0] <= .55, (124, 144, 182))
+    put(img, box(gx - 2, gx, 26, 28) | box(gx + 5, gx + 7, 26, 28), R["iron"][2])
+    # the skiff moored at the jetty's head, a dark hull with a lit gunwale and a mast stepped down
+    sk_ = poly(x, gh, ((-1, 5), (2, -1), (20, -1), (25, 6), (22, 4), (1, 4)))
+    put(img, sk_, R["wood"][2])
+    put(img, sk_ & (gh > 2), R["wood"][3])
+    put(img, sk_ & (gh > 3), R["wood"][4])
+    put(img, sk_ & (gh > 4), rim)
+    put(img, line(4, 6, 17, 9, .5), R["wood"][3])
+    put(img, line(2, 5, 3, 13, .4), INK)                                                        # its painter
+    sx_, sg_ = PORT["sign"]
+    put(img, box(sx_ - 2, sx_ + 1, sg_ - 2, sg_ + 1), R["gold"][2])                         # a gilded tankard on it
+    put(img, box(sx_ + 1, sx_ + 2, sg_ - 1, sg_ + .5), R["gold"][1])
+    put(img, box(sx_ - 2, sx_ + 1, sg_, sg_ + 1), (226, 230, 240))
+    for sprite, x0, base in ((chest(), int(PORT["chest"][0]) - 15, 26),):
         hh_, ww = sprite.shape[:2]
         y0 = wl - base - hh_
         sel = sprite[..., 3] > 0
@@ -771,6 +1308,31 @@ def plank():
     return pix(rows, key)
 
 
+def meteor():
+    """A shooting star falling to the left: a white head at the lower left and a tail that fades up to the right."""
+    rows = ("..........c", "........cc.", ".....bbb...", "..aab......", "Wa.........")
+    return pix(rows, {"W": (255, 255, 255), "a": (206, 222, 255), "b": (140, 164, 220, 175), "c": (96, 118, 180, 120)})
+
+
+def dolphin():
+    """A dolphin far off, at the top of its leap, nose to the right: a dark arched back with its fin, the moon's rim
+    along it, the flukes low at the left. (The scene turns it nose up as it leaves the water and nose down as it
+    dives.)"""
+    rows = (
+        "....r......",
+        "...rkrr....",
+        ".rrKKKKrr..",
+        "kkKKKKKKKkr",
+        "k..kkkkkk..",
+    )
+    return pix(rows, {"k": (8, 14, 26), "K": (20, 30, 50), "r": (88, 110, 152)})
+
+
+def splash():
+    """Where a dolphin goes in: a little crown of spray."""
+    return pix((".f...f.", "..f.f..", "ffFFFff"), {"f": (*FOAM, 175), "F": (220, 234, 250)})
+
+
 def fin():
     """A shark's fin cutting the water, toward the right."""
     rows = (
@@ -834,7 +1396,8 @@ def glow(d, col=(255, 176, 60), white=.5, strength=1.):
     a = np.clip(1 - r, 0, 1) ** 1.8
     img[..., :3] = np.array(col) * (1 - a[..., None] * white) + 255 * a[..., None] * white
     img[..., 3] = 255 * a * strength
-    return soften(img)
+    img[img[..., 3] == 0] = 0
+    return img
 
 
 def fog(w, h):
@@ -843,11 +1406,49 @@ def fog(w, h):
     drawn 4 or 8 times enlarged can slide by 192 pixels and start again without a jump."""
     x, y = grid(w, h)
     a = (.55 + .45 * np.sin(2 * np.pi * (x / w * 2 + .2))) * (.6 + .4 * np.sin(2 * np.pi * (x / w * 4 + .7)))
-    a = a * np.sin(np.pi * y / h) ** 1.5 * .42
+    a *= np.sin(np.pi * y / h) ** 2 * .34
     img = blank(w, h)
     img[..., :3] = (96, 128, 184)
     img[..., 3] = 255 * a
-    return soften(img, levels=10, step=16)
+    return img
+
+
+def cloud(w=44, h=12, seed=4):
+    """A thin night cloud: a long wisp, fullest behind its head (the left: it drifts that way) and drawn out to a
+    tail, with a smaller wisp riding over its head and thin places in it; grey blue, a little paler above, where the
+    moon is on it. Drawn enlarged and faint, it veils the moon when it passes before it."""
+    x, y = grid(w, h)
+    env = smooth(x / 9.) * smooth((w - x) / 24.)
+    mid = h * .6 + 1.1 * np.sin(x * .19 + 1.)
+    half = 1.1 + 3.6 * env
+    xi = np.floor(x / 5.)
+    fx = smooth(x / 5. - xi)
+    rag = hash2(xi, np.floor(y / 2.), seed) * (1 - fx) + hash2(xi + 1, np.floor(y / 2.), seed) * fx
+    body = np.clip(1 - ((y - mid) / half) ** 2, 0, 1) ** 1.1 * smooth(env * 2.5)
+    over = np.clip(1 - ((x - w * .3) / 9.) ** 2 - ((y - mid + 3.4) / 2.6) ** 2, 0, 1)
+    a = np.maximum(body, .8 * over) * (.62 + .38 * rag)
+    up = np.clip(.5 - (y - mid) / half * .5, 0, 1)
+    img = blank(w, h)
+    img[..., :3] = np.array((58, 72, 108), np.float32) * (1 - up[..., None]) + np.array((132, 150, 190), np.float32) * up[..., None]
+    img[..., 3] = 255 * np.clip(a * 1.3, 0, 1)
+    return soften(img, levels=10, step=8)
+
+
+def smooth(t):
+    t = np.clip(t, 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def haze(w=6, h=20, at=10):
+    """The haze along the horizon: one column, repeated across, thickest on the horizon (row `at`), thinning slowly
+    upward into the sky and quickly downward onto the water. Drawn very much wider than it is, so its ends are kept
+    outside the column."""
+    y = np.arange(h) + .5
+    a = np.where(y < at, np.exp(-(np.abs(at - y) / 4.2) ** 1.5), np.exp(-(np.abs(y - at) / 2.2) ** 1.5))
+    img = blank(w, h)
+    img[..., :3] = (44, 66, 108)
+    img[..., 3] = (255 * .5 * a)[:, None]
+    return img
 
 
 def coast(w, h):
@@ -858,7 +1459,7 @@ def coast(w, h):
     cover = np.clip(y + .5 - h * (1 - hgt), 0, 1)
     img = blank(w, h)
     img[..., :3] = (8, 14, 32)
-    img[..., 3] = np.round(cover * 3) * 85
+    img[..., 3] = cover * 255
     img[img[..., 3] == 0] = 0
     return img
 
@@ -911,8 +1512,19 @@ def reduce_palette(a, k=48, iters=24):
     return out.reshape(a.shape).astype(np.float32)
 
 
-PITCH = 64        # animated sprites: frames sit this far apart, starting at x = 0
-COLW = 192        # width of the part of the sheet that holds the still sprites
+PITCH = 64        # animated sprites: frames sit this far apart, starting at x = 0 (a wider one: pitch())
+COLW = 640        # width of the part of the sheet that holds the still sprites
+GP = (112, 200)   # the moon's path of crisp dashes that glitters, tied to the horizon
+GN = (150, 44)    # its longer glints in the near water, tied to the floor (they glitter too)
+GW = (44, 16)     # warm glints round a burning plank
+GH = (448, 180)   # the sparse field of glints over the far half of the sea, tied to the horizon (a row is four tiles)
+GF = (448, 220)   # ... and over the near half, tied to the floor
+SR = (640, 200)   # more stars, for the right half of the sky (from x = 640)
+
+
+def pitch(w):
+    """How far apart the frames of an animated sprite w pixels wide sit on the sheet."""
+    return PITCH if w < PITCH else w + 1
 
 
 def sprites():
@@ -923,22 +1535,38 @@ def sprites():
         ("Rb", rowboat(30, 17, 3)),
         ("Fl", flag(11, 8, 3)),
         ("Rf", reflect(9, 24, 3)),
+        ("Sp", [carrack(f) for f in range(3)]),
+        ("Wm", watchman()),
+        ("Sx", sparks()),
+        ("Gu", [gull(f) for f in range(3)]),
         ("Fs", flames(7, 9, 3, ((3.5, (8, 6.5, 8.5), 2.4),))),
     ]
+    # the moon's path: a steady layer of dim dashes and sets of bright glints that come and go over it, each set on a
+    # period of its own: Ga (the steady layer is painted into each of its frames, which saves drawing one more
+    # picture in every frame) and Gb; in the near water Gd, with its steady layer
+    gp, gps = glitter(GP[0], GP[1], 11, 2, (2, 7), (1.2, 3.4), steady=.4, spread=.4, top=2.5)
+    gn, gns = glitter(GN[0], GN[1], 23, 1, (4, 10), (1.6, 2.6), steady=.3, spread=.42, top=40., grow=1.)
+    anim += [("Ga", [over(gp, f) for f in gps[0]]), ("Gb", gps[1]), ("Gd", [over(gn, f) for f in gns[0]])]
     stat = [
         ("St", ship(TRADER)),
-        ("Mo", moon(28)),
-        ("Sp", ship(PIRATE)),
-        ("Gp", path(64, 104, 11, (246, 251, 255), (150, 190, 240))),
-        ("Wn", water(192, 56, 28, 4, 36, 5, (70, 112, 170), .5)),
-        ("Wf", water(192, 26, 38, 2, 9, 3, (56, 96, 150))),
+        ("Mo", moon(36)),
+        ("Sr", starfield(SR[0], SR[0], SR[1])),
+        ("Wh", sea_glints(GH[0], GH[1], 21, 230, (1, 6), ((60, 98, 146), (88, 128, 178), (150, 184, 224)), (70, 100, 130, 175), 1.6)),
+        ("Wn", sea_glints(GF[0], GF[1], 22, 120, (4, 13), ((52, 88, 134), (80, 120, 170), (140, 176, 218)), (60, 90, 120, 160), 1.)),
+        ("Gw", glints(GW[0], GW[1], 29, 12, (2, 5), (R["fire"][2], R["fire"][3], R["fire"][4]), (70, 120, 175), spread=.5)),
         ("Bl", cask()),
         ("Fw", flotsam()),
         ("Pk", plank()),
         ("Fn", fin()),
         ("Pt", port()),
-        ("Sw", swell(192, 15)),
+        ("Sw", swell(192, 18)),
         ("Sk", skull_isle()),
+        ("Dl", dolphin()),
+        ("Dh", deckhand()),
+        ("Gg", gull(1)),
+        ("Ss", meteor()),
+        ("Sh", splash()),
+        ("Do", door()),
     ]
     return anim, stat
 
@@ -950,13 +1578,12 @@ def build():
     y = 0
     for name, frames in anim:
         h, w = frames[0].shape[:2]
-        assert w < PITCH
         cells[name] = (0, y, w, h, len(frames))
         for i, fr in enumerate(frames):
-            placed.append((i * PITCH, y, fr))
+            placed.append((i * pitch(w), y, fr))
         y += h + 1
     anim_h = y
-    x0 = PITCH * 3
+    x0 = max(PITCH * 3, *(pitch(c[2]) * 2 + c[2] + 1 for c in cells.values()))
     x, y, shelf = x0, 0, 0
     for name, fr in stat:
         h, w = fr.shape[:2]
@@ -974,12 +1601,16 @@ def build():
     # the soft sheet: each piece two rows or columns away from its neighbours, so that a window never touches them
     pieces = [
         ("fg", fog(48, 6)),
+        ("cl", cloud()),
+        ("hz", haze()),
         ("co", coast(48, 10)),
         ("gh", ghost()),
         ("wg", glow(12)),                                               # fire light
+        ("wd", glow(12, strength=.4)),                                  # ... dim, on the water
         ("ml", glow(16, col=(120, 168, 232), white=.45, strength=.55)), # moonlight
         ("tl", glow(12, col=TEAL, white=.5)),                           # the pale green of what is uncanny
         ("sm", glow(12, col=(72, 80, 108), white=0., strength=.85)),    # smoke
+        ("lt", glow(12, col=(150, 160, 230), white=.4, strength=.45)),  # lightning inside a cloud
     ]
     sc = {}
     x, y, shelf = 0, 0, 0
@@ -1019,7 +1650,7 @@ if __name__ == "__main__":
     for name in want:
         if name in cc:
             x, y, w, h, nf = cc[name]
-            show(name, cs[y:y + h, x:x + PITCH * (nf - 1) + w], zoom=8 if w * nf < 100 else 6)
+            show(name, cs[y:y + h, x:x + pitch(w) * (nf - 1) + w], zoom=8 if w * nf < 100 else 6)
         elif name in sc:
             x, y, w, h, nf = sc[name]
             show(name, ss[y:y + h, x:x + w], zoom=12)

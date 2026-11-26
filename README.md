@@ -38,8 +38,8 @@
 
 | Theme | World | Signature motion | Download |
 | :-- | :-- | :-- | :-- |
-| **[Corsair Cove](#corsair-cove)** | An old pirate harbor after dark | Cannon fire, drifting flames, and rolling waves | [JSON](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/corsair-cove/theme.json) |
-| **[Neon Alley](#neon-alley)** | A sunless cyberpunk lane | Holographic koi, neon lights, and puddle ripples | [JSON](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/neon-alley/theme.json) |
+| **[Corsair Cove](#corsair-cove)** | An old pirate harbor after dark | Cannon fire, glittering moonlight, and drifting flames | [JSON](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/corsair-cove/theme.json) |
+| **[Neon Alley](#neon-alley)** | A sunless neon city where robots live | Robots at home, holographic koi, and rain on neon puddles | [JSON](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/neon-alley/theme.json) |
 | **[Frozen Tundra](#frozen-tundra)** | A luminous winter night | Auroras, snow, and animal companions | [JSON](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/frozen-tundra/theme.json) |
 | **[Deep Sea](#deep-sea)** | A living underwater reef | Swimming fish and drifting jellyfish | [JSON](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/deep-sea/theme.json) |
 | **[Rainy Cafe](#rainy-cafe)** | A Japanese cafe on a rainy night | Window droplets, little companions, and rising coffee steam | [JSON](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/rainy-cafe/theme.json) |
@@ -49,12 +49,12 @@
 
 **Firelight on the water. Secrets on the horizon.**
 
-<a href="https://bigmoumou.github.io/JH-T3-Code-Themes/#corsair-cove"><img src="corsair-cove/preview.gif" alt="Corsair Cove in motion: red-sailed pirate ships, cannon fire, burning driftwood, wooden barrels, a skull island, and an old harbor" width="880"></a>
+<a href="https://bigmoumou.github.io/JH-T3-Code-Themes/#corsair-cove"><img src="corsair-cove/preview.gif" alt="Corsair Cove in motion: a red-sailed pirate carrack, a glittering path of moonlight, burning driftwood, a skull island, and an old harbor with a fire beacon" width="880"></a>
 
-- **A battle on the open sea.** A red-sailed carrack fires two shots, 0.6 seconds apart; splashes rise beside the distant trader before it returns fire. Wreckage drifts nearby and a shark patrols below.
-- **Firelight adrift.** Four burning planks and two wooden barrels drift across the right-hand sea. Each piece bobs at its own pace, with flickering firelight and reflections on the water.
-- **An old harbor, alive with light.** A lantern boat bobs on the waves, a tavern flickers, and a timber fire-basket beacon casts warm light over the water. An open treasure chest waits on the jetty.
-- **Mystery beyond the mist.** A fire-eyed skull island, a passing ghost ship, distant coastal lights, layered swells, and occasional whitecaps complete the night.
+- **A battle on the open sea.** A red-sailed carrack fires two shots 0.6 seconds apart; splashes rise beside the distant trader before it returns fire. A deckhand walks the deck with a lantern and a shark patrols below.
+- **Moonlight that never stops glittering.** Over a painted night sky and sea, the moon's path sparkles all the way to the ship. Two dolphins leap across it once a minute; silent lightning flickers in a far cloud bank.
+- **Firelight adrift.** Four burning planks and two barrels drift across the right-hand sea, each bobbing at its own pace.
+- **An old harbor and a skull island.** A watchman walks the jetty with his lantern, the tavern door opens now and then, and sparks fly from the fire-basket beacon. Beyond the mist: a fire-eyed skull island and a passing ghost ship.
 
 **[Open live demo](https://bigmoumou.github.io/JH-T3-Code-Themes/#corsair-cove)** · [Download Corsair Cove](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/corsair-cove/theme.json) · [Source](corsair-cove/) · [GIF recording](corsair-cove/preview.gif) · [High-resolution still](corsair-cove/preview.png)
 
@@ -62,11 +62,13 @@
 
 **Small wonders in a city that never sees the sun.**
 
-<a href="https://bigmoumou.github.io/JH-T3-Code-Themes/#neon-alley"><img src="neon-alley/preview.gif" alt="Neon Alley in motion: cyan and pink holographic koi, stacked neon signs, rain, vending machines, puddle reflections and small creatures" width="880"></a>
+<a href="https://bigmoumou.github.io/JH-T3-Code-Themes/#neon-alley"><img src="neon-alley/preview.gif" alt="Neon Alley in motion: robots watching television in an arcade, one buying a drink and one leaning out of a window, holographic koi, Japanese neon signs, rain, and puddle reflections" width="880"></a>
 
-- **A city built in layers.** Lit apartment windows, a noodle billboard, an arcade alcove and a glowing pharmacy cross frame a dark lane. The right-hand vending machine stays pink.
-- **Light over wet pavement.** Three holographic koi swim in the air, including a pink fish with green fins. Puddles reflect the signs and shop fronts; air-conditioner drops land with a splash and a spreading ripple.
-- **Little stories at the edges.** A snail carrying glowing mushrooms reacts to a falling drop, while a gecko stalks a moth beside the pharmacy cross. Windows belonging to the same room flicker together.
+- **A city built in layers.** Two buildings stacked with neon in Japanese and English frame a dark lane whose side walls run back into the haze. A billboard cycles through ramen, tea and holographic-fish ads.
+- **The robots who live here.** Two sit on crates in the arcade, watching television and talking about it. One buys a can from the vending machine; another opens a fourth-floor window and holds a hand out to the rain.
+- **Light over wet pavement.** Three holographic koi shimmer in the air. Puddles mirror the signs and the passing koi, rain strikes the road, and a snail, a gecko and a frog live out little stories at the edges.
+
+*The lane's hanging signs appear only in a wide chat column: the nearer four from about 1,550 CSS px at 125% display scaling (1,930 at 100%), all seven from 1,750 (2,180).*
 
 **[Open live demo](https://bigmoumou.github.io/JH-T3-Code-Themes/#neon-alley)** · [Download Neon Alley](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/neon-alley/theme.json) · [Source](neon-alley/) · [GIF recording](neon-alley/preview.gif) · [High-resolution still](neon-alley/preview.png)
 
@@ -119,7 +121,7 @@
 
 **[Open live demo](https://bigmoumou.github.io/JH-T3-Code-Themes/#pillars-of-kings)** · [Download Pillars of Kings](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/pillars-of-kings/theme.json) · [Source](pillars-of-kings/) · [GIF recording](pillars-of-kings/preview.gif) · [High-resolution still](pillars-of-kings/preview.png)
 
-*All animated previews use an 880 × 495 frame at 10 fps. The looping GIFs show 32 seconds each of Corsair Cove, Neon Alley, and Pillars of Kings, 24 seconds of Frozen Tundra, 14 seconds of Deep Sea, and a 32-second excerpt of Rainy Cafe beginning 20 seconds into its companion cycle. They are recordings of offline T3-layout mock-ups with synthetic English conversations. Select any scene image for the live gallery.*
+*All animated previews use an 880 × 495 frame at 10 fps. The looping GIFs show 32 seconds each of Corsair Cove, Neon Alley, and Pillars of Kings, 24 seconds of Frozen Tundra, 14 seconds of Deep Sea, and a 32-second excerpt of Rainy Cafe beginning 20 seconds into its companion cycle. They are recordings of offline T3-layout mock-ups with synthetic English conversations; Corsair Cove and Neon Alley use a wider frame, a maximized window on a 2560 × 1440 display at 125%. Select any scene image for the live gallery.*
 
 ## Installation
 
@@ -161,7 +163,7 @@ Use light appearance and keep its CSS unchanged.
 <summary><strong>Installation steps for agents and manual setup</strong></summary>
 
 1. Read the local guide with `t3_theme_read` when available.
-2. Download `<id>/theme.json` from this repository and preserve its CSS exactly. Pillars of Kings requires a T3 Code build that accepts at least 49,406 CSS characters.
+2. Download `<id>/theme.json` from this repository and preserve its CSS exactly. Neon Alley (97,074 CSS characters) and Corsair Cove (51,212) need T3 Code 0.1.11 or later (nightly `20261117.4825` or later), which accepts 100,000 characters; Pillars of Kings (49,406) needs 0.1.10 or later. On an older build, use the [compact versions](#compatibility--practical-notes) instead.
 3. Save it as `<id>.json` in the **server environment's** themes directory. Write a temporary file and rename it into place.
 
    | Default environment | Themes directory |
@@ -203,7 +205,8 @@ The custom theme files can stay in place for later use.
 
 ## Compatibility & practical notes
 
-- **Custom CSS required.** The dark themes were developed on Windows with T3 Code `0.1.10-nightly.20261114.4669`. Pillars of Kings is a light theme tested on a newer T3 Code build with a larger CSS allowance.
+- **Custom CSS required.** Frozen Tundra, Deep Sea and Rainy Cafe fit the original 20,000-character limit (developed on Windows with T3 Code `0.1.10-nightly.20261114.4669`). Pillars of Kings, a light theme, needs the 50,000-character limit of T3 Code 0.1.10. Corsair Cove and Neon Alley need the 100,000-character limit of T3 Code 0.1.11 (nightly `20261117.4825`) or later.
+- **Older builds.** The earlier compact versions (under 20,000 characters) remain available: [Corsair Cove](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/b12ee63cd195d2263eacce6ad0d6bfff93555172/corsair-cove/theme.json) · [Neon Alley](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/b12ee63cd195d2263eacce6ad0d6bfff93555172/neon-alley/theme.json).
 - **Desktop and web.** These environment themes do not apply to the native mobile app.
 - **Self-contained scenes.** Artwork is generated by the included Python source and embedded in the theme. No external images, fonts, or injected JavaScript are needed at runtime.
 - **Continuous animation.** CPU/GPU use is higher than with a static theme and varies with the machine, window size, and display scaling. Switch to a built-in theme for a static workspace.
@@ -214,13 +217,14 @@ The custom theme files can stay in place for later use.
 | File in each theme folder | Purpose |
 | :-- | :-- |
 | `art.py` | Draws pixel-art sprites and soft lighting layers. |
-| `paint.py` (Pillars of Kings) | Paints the distant gorge and river reflections. |
+| `paint.py` (Pillars of Kings, Corsair Cove, Neon Alley) | Paints the soft, out-of-focus distance behind the pixel art. |
+| `side.py`, `robots.py` (Neon Alley) | Draw the lane's side walls and the robots. |
 | `build_theme.py` | Packs the artwork and builds the SVG/CSS animation. |
 | `theme.json` | Ready-to-install theme with embedded artwork. |
 | `preview.gif` | Looping animated demonstration shown above. |
 | `preview.png` | High-resolution English demonstration still. |
 
-Rebuilding requires Python 3, NumPy, and Pillow with WebP support. Pillars of Kings also requires Pillow with AVIF support.
+Rebuilding requires Python 3, NumPy, and Pillow with WebP support. Pillars of Kings, Corsair Cove and Neon Alley also require Pillow with AVIF support.
 
 ```sh
 python -m pip install numpy pillow
@@ -232,8 +236,8 @@ The builder also writes `scene.svg`, `sheet.png`, and `mock.html` for local insp
 
 | Theme | Published CSS length | Build budget | Remaining |
 | :-- | --: | --: | --: |
-| Corsair Cove | 19,944 characters | 20,000 | 56 |
-| Neon Alley | 19,967 characters | 20,000 | 33 |
+| Corsair Cove | 51,212 characters | 100,000 | 48,788 |
+| Neon Alley | 97,074 characters | 100,000 | 2,926 |
 | Frozen Tundra | 19,961 characters | 20,000 | 39 |
 | Deep Sea | 19,964 characters | 20,000 | 36 |
 | Rainy Cafe | 19,461 characters | 20,000 | 539 |
