@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Animated themes for T3 Code, from a moonlit pirate harbor to the stone guardians of a sunlit gorge.">
+  <meta name="description" content="Seven animated themes for T3 Code, from a moonlit pirate harbor to the snow-covered banks of the Otaru Canal.">
   <title>Live gallery · JH T3 Code Themes</title>
   <link rel="icon" href="data:,">
   <style>
@@ -64,6 +64,7 @@
       <a href="#deep-sea" data-accent="#6bded4" data-description="A reef that keeps living while you work." style="--swatch:#6bded4"><span class="dot" aria-hidden="true"></span>Deep Sea</a>
       <a href="#rainy-cafe" data-accent="#f5ad62" data-description="Rain outside. A quiet corner inside." style="--swatch:#f5ad62"><span class="dot" aria-hidden="true"></span>Rainy Cafe</a>
       <a href="#pillars-of-kings" data-accent="#8ed1be" data-description="Two stone kings watch over a sunlit river gorge." style="--swatch:#8ed1be"><span class="dot" aria-hidden="true"></span>Pillars of Kings</a>
+      <a href="#otaru-snowlight" data-accent="#f4c384" data-description="Five candles light a snowy path along the Otaru Canal." style="--swatch:#f4c384"><span class="dot" aria-hidden="true"></span>Otaru Snowlight</a>
     </nav>
     <section class="viewer" aria-labelledby="world-name">
       <div class="stage">
@@ -78,7 +79,8 @@
       </div>
     </section>
     <footer class="note">
-      <span>Built with CSS and procedural pixel art.</span>
+      <span id="pixel-note">Built with CSS and procedural pixel art.</span>
+      <span id="otaru-note" hidden>Art adapted from <a href="https://commons.wikimedia.org/wiki/File:%E5%B0%8F%E6%A8%BD%E9%9B%AA%E3%81%82%E3%81%8B%E3%82%8A%E3%81%AE%E8%B7%AF2013%EF%BC%88Otaru_Snow_Light_Path_2013%EF%BC%89_-_panoramio_%281%29.jpg">t-konno’s photograph</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · <a href="https://github.com/bigmoumou/JH-T3-Code-Themes/blob/main/otaru-snowlight/CREDITS.md">Credits</a></span>
       <a id="source" href="https://github.com/bigmoumou/JH-T3-Code-Themes/tree/main/corsair-cove">Theme source ↗</a>
     </footer>
     <noscript><p>Enable JavaScript to switch worlds. You can still <a href="https://github.com/bigmoumou/JH-T3-Code-Themes#choose-your-world">view the themes and source on GitHub</a>.</p></noscript>
@@ -101,6 +103,8 @@
       document.documentElement.style.setProperty('--accent', link.dataset.accent);
       document.querySelector('#world-name').textContent = name;
       document.querySelector('#description').textContent = link.dataset.description;
+      document.querySelector('#pixel-note').hidden = id === 'otaru-snowlight';
+      document.querySelector('#otaru-note').hidden = id !== 'otaru-snowlight';
       document.querySelector('#source').href = `https://github.com/bigmoumou/JH-T3-Code-Themes/tree/main/${id}`;
       poster.src = `${id}/preview.png`;
       poster.alt = `${name} still preview`;

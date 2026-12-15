@@ -1,0 +1,346 @@
+/* Otaru Snowlight. The canvas uses a separate animated WebP. */
+:root {
+  --ot-air:#10192e;
+  --ot-paper:#101c30c9;
+  --ot-header:#101e35f0;
+  --ot-mist:#111f35ed;
+  --ot-edge:#b6d6ff36;
+  --ot-line:#8aa5c54f;
+  --ot-ice:#192a42e8;
+  --ot-honey:#f7c58c;
+  --ot-bubble:#49382ff5;
+  --ot-mark:#765135;
+  --ot-x:clamp(-8.25vh,65%,0px);--ot-y:78%;
+  --ot-sky:linear-gradient(#081430,#253958 38%,#101c30 62%,#071328);
+  --ot-picture:linear-gradient(#fff0,#fff0);
+  --ot-still-tint:var(--ot-picture);
+  --ot-lights:@LIGHTS@;
+  --ot-snow:.61;
+  --ot-snow-speed:.63;
+  --ot-glint:#ffae5b56;
+  --ot-winter:#88b8f449;
+  --ot-vapor:#accbf345;
+  --ot-cloud:#afc9f127;
+  --ot-frost:.56;
+  --ot-breeze:ot-wind calc(19.3s / var(--ot-snow-speed)) ease-in-out -2s infinite;
+}
+@media (max-aspect-ratio: 6/5) { :root { --ot-y:70% } }
+@media (min-aspect-ratio: 2/1) { :root { --ot-y:87% } }
+[data-chat-column] {
+  position:relative;
+  isolation:isolate;
+  overflow:clip;
+  background:var(--ot-sky) var(--ot-air)!important;
+}
+[data-chat-column] [data-workspace-area=conversation],
+[data-chat-column] [data-chat-canvas],
+[data-chat-column] :where(div,main,section):has(.messages-timeline-scroll),
+[data-chat-column] .messages-timeline-scroll,
+[data-chat-column] [data-chat-composer-overlay] {
+  background-color:transparent!important;
+}
+[data-chat-column] [data-chat-header] {
+  background:linear-gradient(180deg,var(--ot-header),var(--ot-mist))!important;
+  border-bottom-color:var(--ot-line)!important;
+  box-shadow:0 1px 0 var(--ot-edge);
+}
+[data-chat-header] [data-slot=button]:hover {background-color:var(--ot-ice)}
+/* The first 1024 rows of a 1536 px sheet are the scene. An oversized box
+   restores the original cover scale; 2/3 restores the old focal point. */
+[data-chat-column]::before,
+[data-chat-column]::after,
+[data-chat-column] [data-workspace-area=conversation]::before,
+[data-chat-column] [data-workspace-area=conversation]::after,
+[data-chat-column] [data-chat-canvas]::before {
+  content:"";pointer-events:none;user-select:none;
+  position:absolute;inset:0;z-index:-3;
+  opacity:var(--ot-snow);
+}
+[data-chat-column]::before {
+  z-index:-5;bottom:auto;height:150%;opacity:1;
+  --ot-scene:var(--ot-x) calc(var(--ot-y) * 2 / 3);
+  background:var(--ot-lights) var(--ot-scene)/cover no-repeat,
+    var(--ot-picture),var(--theme-background-image,var(--ot-sky)) var(--ot-scene)/cover no-repeat;
+}
+/* The wind is shared but the sway, speed and size depend on the distance.
+   Each sheet falls by one exact tile and starts at a different phase. */
+[data-chat-column]::after {
+  inset:-397px -52px 0;
+  background:@FAR@ repeat 0 0/557px 397px;
+  animation:ot-far calc(11.9s / var(--ot-snow-speed)) linear -4.2s infinite,var(--ot-breeze);
+  --ot-gust:9px;
+}
+[data-chat-column] [data-workspace-area=conversation]::before {
+  inset:-467px -56px 0;
+  background:@MID@ repeat 0 0/689px 467px;
+  animation:ot-mid calc(8.7s / var(--ot-snow-speed)) linear -7.4s infinite,var(--ot-breeze);
+  --ot-gust:18px;
+}
+[data-chat-column] [data-workspace-area=conversation]::after {
+  inset:-547px -72px 0;
+  background:@NEAR@ repeat 0 0/763px 547px;
+  animation:ot-near calc(6.85s / var(--ot-snow-speed)) linear -3.2s infinite,var(--ot-breeze);
+  --ot-gust:30px;
+}
+[data-chat-column] [data-chat-canvas]::before {
+  inset:-635px -118px 0;
+  background:@CLOSE@ repeat 0 0/918px 635px;
+  animation:ot-close calc(5.46s / var(--ot-snow-speed)) linear -2.7s infinite,var(--ot-breeze);
+  --ot-gust:48px;
+}
+@keyframes ot-wind {
+  0%,100%{translate:0}
+  14%{translate:calc(-.5 * var(--ot-gust))}
+  36%{translate:var(--ot-gust)}
+  51%{translate:calc(.45 * var(--ot-gust))}
+  69%{translate:calc(-.95 * var(--ot-gust))}
+  86%{translate:calc(.23 * var(--ot-gust))}
+}
+@keyframes ot-far {
+  0% {transform:translate3d(0,0,0)}
+  23% {transform:translate3d(-10px,91.31px,0)}
+  54% {transform:translate3d(13px,214.38px,0)}
+  77% {transform:translate3d(8px,305.69px,0)}
+  100% {transform:translate3d(0,397px,0)}
+}
+@keyframes ot-mid {
+  0% {transform:translate3d(0,0,0)}
+  21% {transform:translate3d(16px,98.07px,0)}
+  47% {transform:translate3d(7px,219.49px,0)}
+  75% {transform:translate3d(-17px,350.25px,0)}
+  100% {transform:translate3d(0,467px,0)}
+}
+@keyframes ot-near {
+  0% {transform:translate3d(0,0,0)}
+  19% {transform:translate3d(-21px,103.93px,0)}
+  39% {transform:translate3d(-30px,213.33px,0)}
+  61% {transform:translate3d(-12px,333.67px,0)}
+  83% {transform:translate3d(19px,454.01px,0)}
+  100% {transform:translate3d(0,547px,0)}
+}
+@keyframes ot-close {
+  0% {transform:translate3d(0,0,0)}
+  27% {transform:translate3d(36px,171.45px,0)}
+  48% {transform:translate3d(21px,304.8px,0)}
+  68% {transform:translate3d(-34px,431.8px,0)}
+  83% {transform:translate3d(-27px,527.05px,0)}
+  100% {transform:translate3d(0,635px,0)}
+}
+/* Indigo sidebar. The silhouette fades out below the labels. */
+
+[data-thread-item]:has([aria-current]:not([aria-current=false])) {
+  position:relative;
+}
+[data-thread-item] [aria-current]:not([aria-current=false]) {
+  background:linear-gradient(103deg,var(--ot-ice) 15%,var(--ot-paper) 84%,var(--ot-bubble))!important;
+  box-shadow:inset 0 0 0 1px var(--ot-edge),0 2px 7px #304f7219;
+  border-radius:9px;
+}
+[data-thread-item]:has([aria-current]:not([aria-current=false]))::after {
+  pointer-events:none; content:""; position:absolute; z-index:2;
+  inset:-6px 3px auto; height:9px;
+  background:@DUST@ center bottom/100% 100% no-repeat;
+  filter:drop-shadow(0 1px .7px #617d9c46);
+  transform-origin:50% 86%;
+  animation:ot-powder 49s ease-in-out -23s infinite;
+}
+@keyframes ot-powder {
+  0%,100% {transform:scaleY(.56)}
+  65%,85% {transform:scaleY(1)}
+}
+/* One uninterrupted wash behind type. Its falloff follows the actual lane
+   insets, including when a file or the thread details panel is open. */
+[data-chat-column] [data-chat-canvas]:has(.messages-timeline-scroll [data-timeline-row-kind])::after {
+  content:""; pointer-events:none; position:absolute; z-index:-1;
+  inset-block:0; inset-inline:var(--chat-lane-inset-start,0px) var(--chat-lane-inset-end,0px);
+  margin-inline:auto; max-width:calc(var(--chat-content-max-width,46rem) + 5.5rem);
+  --fall:clamp(1.65rem,calc(50% - var(--chat-content-max-width,46rem) / 2 - .3rem),2.9rem);
+  background:var(--ot-paper);
+  backdrop-filter:blur(5px) saturate(.83);
+  mask-image:linear-gradient(90deg,transparent,#0002 calc(.22 * var(--fall)),#000b calc(.68 * var(--fall)),#000 var(--fall),#000 calc(100% - var(--fall)),#000b calc(100% - .68 * var(--fall)),#0002 calc(100% - .22 * var(--fall)),transparent),
+    linear-gradient(#000d,#000 2rem,#000 calc(100% - 10.3rem),#0006 calc(100% - 5rem),transparent);
+  mask-composite:intersect;
+}
+@media (max-width:639px) {
+  [data-chat-column] [data-chat-canvas]:has(.messages-timeline-scroll [data-timeline-row-kind])::after {--fall:12px}
+}
+[data-user-message-bubble] {
+  background:linear-gradient(115deg,var(--ot-bubble),var(--ot-ice))!important;
+  border-radius:19px 19px 8px 19px!important;
+  border-color:transparent!important;
+  box-shadow:0 2px 9px #364e6910,inset 0 0 0 1px var(--ot-edge);
+}
+html .chat-markdown-codeblock {border-radius:15px!important;border-color:var(--ot-line)!important;box-shadow:none}
+.chat-markdown a:not([data-slot]) {text-decoration-thickness:1px;text-underline-offset:.2em}
+.chat-markdown ::selection,.composer-tiptap ::selection {background:var(--ot-mark)}
+[data-chat-thread-status-line] {background:linear-gradient(to right,var(--ot-ice),transparent);border-radius:16px}
+[data-thread-details-card] {background-color:var(--ot-ice);border-radius:17px}
+/* The form follows attachments and multi-line drafts. Its decorative edge never captures a click. */
+[data-chat-composer-overlay] {
+  --glass-opacity:89%!important; --glass-blur:15px!important; --glass-saturation:112%!important;
+}
+[data-chat-composer-overlay] [data-slot=composer-shell] {
+  --chat-composer-outline:var(--ot-line)!important;
+  --chat-composer-glass-surface:var(--surface-raised,#f8faff)!important;
+  /* Lantern on the left and cool light from the canal on the right.
+     These highlights stay steady while the distant flame moves. */
+  background:
+    radial-gradient(ellipse 6px 49% at 1px 54%,#ffda917d,transparent),
+    radial-gradient(ellipse 31% 89% at -2% 55%,var(--ot-glint),transparent),
+    radial-gradient(ellipse 33% 124% at 103% 81%,var(--ot-winter),transparent),
+    linear-gradient(170deg,var(--ot-ice),var(--ot-mist))!important;
+  border-radius:23px!important;
+  isolation:isolate;
+  backdrop-filter:blur(16px) saturate(1.1);
+  box-shadow:0 8px 25px #1c385a24,inset 0 0 0 1px var(--ot-edge)!important;
+  transition:box-shadow .42s ease;
+}
+/* T3 normally renders separate glass backings on shell, host and context
+   strip. Only the shell paints here. Never clip its suggestion popovers. */
+[data-chat-composer-overlay] [data-slot=composer-host]::before,
+[data-chat-composer-overlay] [data-slot=composer-host]::after,
+[data-chat-composer-overlay] [data-slot=composer-host],
+[data-chat-composer-overlay] [data-slot=composer-context-strip] {
+  background:transparent!important;backdrop-filter:none!important;
+  box-shadow:none!important;border-color:transparent!important;
+}
+[data-chat-composer-overlay] [data-slot=composer-host] {border-radius:inherit!important}
+[data-chat-composer-overlay] [data-slot=composer-context-strip] {
+  border-radius:0 0 23px 23px!important; padding-block:2px 6px!important;
+  padding-inline:14px!important;
+}
+[data-chat-composer-overlay] [data-slot=composer-shell]:focus-within {
+  box-shadow:0 8px 25px #324c7229,inset 0 0 0 1px #d29d6b8c,0 0 12px #ffcc902e!important;
+}
+/* Draw inside the glass but under both the host and the context controls.
+   No overflow clipping on the shell, so popovers and the snowcap stay free. */
+[data-chat-composer-overlay] [data-slot=composer-shell]::before,
+[data-chat-composer-overlay] [data-slot=composer-shell]::after {
+  content:""!important;display:block!important;pointer-events:none!important;
+  position:absolute;inset:0;border-radius:inherit!important;user-select:none;
+  border:none!important;backdrop-filter:none!important;
+}
+[data-chat-composer-overlay] [data-slot=composer-shell]::before {
+  z-index:-2!important;
+  background:
+    radial-gradient(ellipse 18% 57% at 2% 1%,var(--ot-vapor),transparent),
+    radial-gradient(ellipse 31% 24px at 30% 0,var(--ot-cloud),transparent),
+    radial-gradient(ellipse 16% 68% at 0 105%,var(--ot-vapor),transparent),
+    radial-gradient(ellipse 42% 31px at 35% 107%,var(--ot-cloud),transparent),
+    radial-gradient(ellipse 27% 32% at 103% 87%,var(--ot-vapor),transparent),
+    radial-gradient(ellipse 13% 80% at 101% 29%,var(--ot-vapor),transparent),
+    radial-gradient(ellipse 36% 26px at 79% 0,var(--ot-cloud),transparent)!important;
+  box-shadow:inset 0 0 13px 2px var(--ot-cloud);
+  opacity:1;
+  transition:opacity 7s ease-in-out 2.5s;
+}
+@starting-style {
+  [data-chat-composer-overlay] [data-slot=composer-shell]::before {opacity:0}
+}
+/* A caret in an empty auto-focused prompt is still idle. A draft in progress
+   clears the mist, which returns slowly once sent, emptied or blurred. */
+[data-chat-composer-overlay] [data-slot=composer-shell]:focus-within:has(.composer-tiptap p:not(:empty)):not(:has(.composer-tiptap p:only-child > br:only-child))::before,
+[data-chat-composer-overlay] [data-slot=composer-shell]:has(.composer-tiptap [data-type=mention],[data-composer-command-drawer],[data-composer-banner-surface=attached])::before {
+  opacity:0;transition:opacity 1.15s ease-out;
+}
+[data-chat-composer-overlay] [data-slot=composer-shell]::after {
+  z-index:-1;
+  --ot-corner:min(132px,23%);
+  background:@ICELEFT@ left bottom/var(--ot-corner) auto no-repeat,
+             @ICERIGHT@ right bottom/var(--ot-corner) auto no-repeat;
+  opacity:var(--ot-frost);
+}
+/* When there is no lower strip the paperclip and send controls sit lower. */
+[data-chat-composer-overlay] [data-slot=composer-shell]:not([data-context-row])::after,
+[data-chat-composer-overlay] [data-slot=composer-shell]:has([data-composer-context-control])::after {
+  --ot-corner:min(89px,21%);
+  mask-image:linear-gradient(to top,#000 3px,#0007 12px,transparent 23px),
+    linear-gradient(90deg,#000,transparent 12px,transparent calc(100% - 12px),#000);
+}
+[data-chat-composer-form] {position:relative}
+[data-chat-composer-form]::before {
+  content:""; position:absolute; z-index:14; pointer-events:none;
+  inset:-16px 3px auto;
+  height:22px;
+  background:@BANK@ center bottom/100% 100% no-repeat;
+  transform-origin:50% 83%;
+  filter:drop-shadow(0 1px 1px #3956774a);
+  animation:ot-settle 55s ease-in-out -32s infinite;
+  transition:scale 1.65s ease,opacity 1.9s ease;
+}
+@keyframes ot-settle {
+  0%,100% {transform:scaleY(.49)}
+  30% {transform:scaleY(.75)}
+  68%,83% {transform:scaleY(1)}
+  90% {transform:scaleY(.85)}
+}
+[data-chat-composer-form]:focus-within::before {
+  scale:1 .81;
+}
+[data-chat-composer-form]:has(.composer-tiptap p:not(:empty)):not(:has(.composer-tiptap p:only-child > br:only-child))::before,
+[data-chat-composer-form]:has(.composer-tiptap [data-type=mention])::before {
+  scale:1 .28; opacity:.72;
+}
+[data-chat-composer-form]:has([data-composer-banner-surface=attached],[data-composer-command-drawer])::before {
+  scale:1 .14;opacity:0;transition-duration:.12s;
+}
+@media (max-width:760px) {
+  [data-chat-composer-form]::before {height:16px;top:-11px}
+  [data-chat-column] [data-workspace-area=conversation]::before {opacity:.72}
+}
+@media (prefers-reduced-motion:reduce),(forced-colors:active) {
+  /* Bottom 512 rows are untouched paper. Register them over the water and
+     suppress all animated highlights without changing the remaining scene. */
+  [data-chat-column]::before {--ot-lights:none}
+  [data-chat-column]::after {
+    --ot-still:var(--ot-x) calc((var(--ot-y) * 2 + 100%) / 3);
+    z-index:-4;inset:auto 0 0;height:150%;opacity:1;
+    background:var(--ot-still-tint),var(--theme-background-image,var(--ot-sky)) var(--ot-still)/cover no-repeat;
+    mask:@STILL@ var(--ot-still)/cover no-repeat;
+  }
+  [data-chat-column]::after,
+  [data-chat-column] [data-workspace-area=conversation]::before,
+  [data-chat-column] [data-workspace-area=conversation]::after,
+  [data-chat-column] [data-chat-canvas]::before,
+  [data-thread-item]:has([aria-current]:not([aria-current=false]))::after,
+  [data-chat-composer-form]::before,[data-slot=composer-shell],
+  [data-chat-composer-overlay] [data-slot=composer-shell]::before {
+    animation:none!important; transition:none!important;
+  }
+  [data-chat-column] [data-workspace-area=conversation]::before {opacity:.55}
+  [data-chat-column] [data-workspace-area=conversation]::after,[data-chat-column] [data-chat-canvas]::before {display:none}
+}
+@media (forced-colors:active) {
+  [data-chat-composer-overlay] [data-slot=composer-shell]::before,
+  [data-chat-composer-overlay] [data-slot=composer-shell]::after {display:none!important}
+  [data-chat-column]::before,[data-chat-column]::after,
+  [data-chat-column] [data-workspace-area=conversation]::before,
+  [data-chat-composer-form]::before,[data-thread-item]:has([aria-current])::after {display:none}
+}
+/* Away from the glass, warm light stays close to the snow and the active row. */
+[data-slot=sidebar-inner] {
+  background:
+    radial-gradient(ellipse 96% 24% at 0 110%,#ce8b4b23,transparent),
+    linear-gradient(transparent,#101d324a 40%,#0c192dd6 82%,#0c192de8) center bottom/100% min(23%,172px) no-repeat,
+    @TREES@ center bottom/100% min(23%,172px) no-repeat,
+    linear-gradient(160deg,#15243c,#0e1a2f 48%,#0d182c 81%,#182c47)!important;
+  box-shadow:inset -1px 0 0 #41557333;
+}
+[data-thread-item] [aria-current]:not([aria-current=false]){
+  background:linear-gradient(108deg,#483730,#263449 46%,#233653 96%)!important;
+  box-shadow:inset 0 0 0 1px #ffddba26,0 4px 12px #060a172c;
+}
+[data-chat-column] [data-chat-header]{
+  background:linear-gradient(104deg,#192b43f0 0%,#101c32ed 55%,#13233cef)!important;
+}
+[data-chat-composer-overlay] [data-slot=composer-shell] {
+  box-shadow:0 9px 29px #02091d63,inset 0 1px 0 #c3dbf25e,inset 0 0 0 1px #a4c1e235!important;
+}
+[data-chat-composer-overlay] [data-slot=composer-shell]:focus-within{
+  box-shadow:0 9px 29px #02091d63,inset 0 1px 0 #f3dfbb6b,inset 0 0 0 1px #edbd8075,0 0 14px #ffbe5914!important;
+}
+[data-chat-composer-form]::before{filter:drop-shadow(0 1px 1.2px #071027b5)}
+[data-user-message-bubble]{
+  background:linear-gradient(118deg,#46342eef,#28354bf0 92%)!important;
+}
+[data-chat-column] .chat-markdown a:not([data-slot]){color:#ffd096}

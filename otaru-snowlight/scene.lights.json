@@ -1,0 +1,110 @@
+{
+  "image": "scene.png",
+  "sha256": "fa0b2daffdf7769da43b126f281531f1f3c4137a59145e5d87af94c188c5367b",
+  "width": 1536,
+  "height": 1024,
+  "coordinates": "Measured light centers in pixels from the top left of scene.png. Positive x goes right and positive y goes down.",
+  "streetLamps": [
+    {
+      "id": "lamp-1",
+      "heads": [
+        [
+          109.1,
+          471
+        ],
+        [
+          134.2,
+          471.6
+        ]
+      ]
+    },
+    {
+      "id": "lamp-2",
+      "heads": [
+        [
+          169.5,
+          508.8
+        ]
+      ]
+    },
+    {
+      "id": "lamp-3",
+      "heads": [
+        [
+          206.4,
+          532.1
+        ]
+      ]
+    },
+    {
+      "id": "lamp-4",
+      "heads": [
+        [
+          252,
+          515.5
+        ],
+        [
+          266,
+          515.5
+        ]
+      ]
+    }
+  ],
+  "candles": [
+    {
+      "id": "snow-1",
+      "center": [
+        193.6,
+        661.9
+      ],
+      "suggestedGlowRadii": [
+        14,
+        12
+      ]
+    },
+    {
+      "id": "snow-2",
+      "center": [
+        226.9,
+        704.4
+      ],
+      "suggestedGlowRadii": [
+        21,
+        18
+      ]
+    },
+    {
+      "id": "snow-3",
+      "center": [
+        297.1,
+        768.2
+      ],
+      "suggestedGlowRadii": [
+        31,
+        26
+      ]
+    },
+    {
+      "id": "snow-4",
+      "center": [
+        381.2,
+        841
+      ],
+      "suggestedGlowRadii": [
+        46,
+        40
+      ]
+    },
+    {
+      "id": "snow-5",
+      "center": [
+        512.7,
+        927.9
+      ],
+      "suggestedGlowRadii": [
+        69,
+        59
+      ]
+    }
+  ]
+}

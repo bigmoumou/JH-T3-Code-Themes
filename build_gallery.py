@@ -9,7 +9,10 @@ import pathlib
 import re
 
 ROOT = pathlib.Path(__file__).resolve().parent
-THEMES = ("corsair-cove", "neon-alley", "frozen-tundra", "deep-sea", "rainy-cafe", "pillars-of-kings")
+THEMES = (
+    "corsair-cove", "neon-alley", "frozen-tundra", "deep-sea",
+    "rainy-cafe", "pillars-of-kings", "otaru-snowlight",
+)
 
 
 def build():
