@@ -1,0 +1,64 @@
+{
+  "image": "scene.png",
+  "sha256": "20b4d4fe03242601217e60ce07cb2a605234188015c599d3ec75e3619f179403",
+  "width": 1536,
+  "height": 1024,
+  "coordinates": "Small recessed flames in the painted morning scene, in pixels from the upper left. Streetlamps are off in daylight.",
+  "candles": [
+    {
+      "id": "snow-1",
+      "center": [
+        194,
+        659
+      ],
+      "suggestedGlowRadii": [
+        13,
+        11
+      ]
+    },
+    {
+      "id": "snow-2",
+      "center": [
+        227,
+        701
+      ],
+      "suggestedGlowRadii": [
+        17,
+        15
+      ]
+    },
+    {
+      "id": "snow-3",
+      "center": [
+        297,
+        764
+      ],
+      "suggestedGlowRadii": [
+        26,
+        23
+      ]
+    },
+    {
+      "id": "snow-4",
+      "center": [
+        381,
+        837
+      ],
+      "suggestedGlowRadii": [
+        36,
+        31
+      ]
+    },
+    {
+      "id": "snow-5",
+      "center": [
+        513,
+        920
+      ],
+      "suggestedGlowRadii": [
+        49,
+        42
+      ]
+    }
+  ]
+}

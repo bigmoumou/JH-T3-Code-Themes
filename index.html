@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Seven animated themes for T3 Code, from a moonlit pirate harbor to the snow-covered banks of the Otaru Canal.">
+  <meta name="description" content="Explore seven animated worlds for T3 Code, including day and night on the snowy Otaru Canal.">
   <title>Live gallery · JH T3 Code Themes</title>
   <link rel="icon" href="data:,">
   <style>
@@ -22,6 +22,9 @@
     .worlds a { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid #2a344a; border-radius: 9px; padding: 10px 15px; background: #111a2a; text-decoration: none; font-size: 14px; line-height: 1.4; }
     .worlds a:hover { border-color: #6b7e9b; background: #1b263a; }
     .worlds a[aria-current="true"] { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, #111a2a); }
+    .editions { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; border-radius: 9px; box-shadow: inset 0 0 0 1px #2a344a; }
+    .editions > span { padding: 8px 9px 8px 14px; color: #c3d0e3; font-size: 14px; }
+    .editions a { padding-inline: 12px; }
     .dot { width: 7px; height: 7px; border-radius: 2px; background: var(--swatch); }
     .viewer { border: 1px solid #28334a; border-radius: 12px; overflow: hidden; background: #0c1321; box-shadow: 0 20px 70px #0004; }
     .stage { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #080d19; }
@@ -42,6 +45,8 @@
       .tagline { max-width: 250px; font-size: 12px; }
       .worlds { margin-top: 20px; gap: 7px; }
       .worlds a { flex: 1 1 auto; padding: 10px 12px; font-size: 13px; }
+      .editions { flex: 1 1 auto; }
+      .editions > span { font-size: 13px; padding-inline: 12px 5px; }
       .details { padding: 17px; }
       .description { font-size: 13px; }
       h1 { font-size: 19px; }
@@ -64,7 +69,11 @@
       <a href="#deep-sea" data-accent="#6bded4" data-description="A reef that keeps living while you work." style="--swatch:#6bded4"><span class="dot" aria-hidden="true"></span>Deep Sea</a>
       <a href="#rainy-cafe" data-accent="#f5ad62" data-description="Rain outside. A quiet corner inside." style="--swatch:#f5ad62"><span class="dot" aria-hidden="true"></span>Rainy Cafe</a>
       <a href="#pillars-of-kings" data-accent="#8ed1be" data-description="Two stone kings watch over a sunlit river gorge." style="--swatch:#8ed1be"><span class="dot" aria-hidden="true"></span>Pillars of Kings</a>
-      <a href="#otaru-snowlight" data-accent="#f4c384" data-description="Five candles light a snowy path along the Otaru Canal." style="--swatch:#f4c384"><span class="dot" aria-hidden="true"></span>Otaru Snowlight</a>
+      <span class="editions" id="otaru-editions" role="group" aria-label="Otaru Snowlight">
+        <span aria-hidden="true">Otaru Snowlight</span>
+        <a href="#otaru-snowlight" aria-label="Otaru Snowlight · Night" data-accent="#f4c384" data-description="Five candles light a snowy path along the Otaru Canal." style="--swatch:#f4c384"><span class="dot" aria-hidden="true"></span>Night</a>
+        <a href="#otaru-snowlight-day" aria-label="Otaru Snowlight · Day" data-accent="#a2d9ed" data-description="Morning sun catches the brick warehouses as snow drifts over the canal." style="--swatch:#a2d9ed"><span class="dot" aria-hidden="true"></span>Day</a>
+      </span>
     </nav>
     <section class="viewer" aria-labelledby="world-name">
       <div class="stage">
@@ -80,7 +89,7 @@
     </section>
     <footer class="note">
       <span id="pixel-note">Built with CSS and procedural pixel art.</span>
-      <span id="otaru-note" hidden>Art adapted from <a href="https://commons.wikimedia.org/wiki/File:%E5%B0%8F%E6%A8%BD%E9%9B%AA%E3%81%82%E3%81%8B%E3%82%8A%E3%81%AE%E8%B7%AF2013%EF%BC%88Otaru_Snow_Light_Path_2013%EF%BC%89_-_panoramio_%281%29.jpg">t-konno’s photograph</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · <a href="https://github.com/bigmoumou/JH-T3-Code-Themes/blob/main/otaru-snowlight/CREDITS.md">Credits</a></span>
+      <span id="otaru-note" hidden>Art adapted from <a href="https://commons.wikimedia.org/wiki/File:%E5%B0%8F%E6%A8%BD%E9%9B%AA%E3%81%82%E3%81%8B%E3%82%8A%E3%81%AE%E8%B7%AF2013%EF%BC%88Otaru_Snow_Light_Path_2013%EF%BC%89_-_panoramio_%281%29.jpg">t-konno’s photograph</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · <a id="otaru-credits" href="https://github.com/bigmoumou/JH-T3-Code-Themes/blob/main/otaru-snowlight/CREDITS.md">Credits</a></span>
       <a id="source" href="https://github.com/bigmoumou/JH-T3-Code-Themes/tree/main/corsair-cove">Theme source ↗</a>
     </footer>
     <noscript><p>Enable JavaScript to switch worlds. You can still <a href="https://github.com/bigmoumou/JH-T3-Code-Themes#choose-your-world">view the themes and source on GitHub</a>.</p></noscript>
@@ -98,13 +107,17 @@
       const id = worlds.has(requested) ? requested : 'corsair-cove';
       if (id !== requested) history.replaceState(null, '', `#${id}`);
       const link = worlds.get(id);
-      const name = link.textContent.trim();
+      const name = link.getAttribute('aria-label') || link.textContent.trim();
+      const isOtaru = link.closest('#otaru-editions') !== null;
       links.forEach(item => item.setAttribute('aria-current', String(item === link)));
       document.documentElement.style.setProperty('--accent', link.dataset.accent);
       document.querySelector('#world-name').textContent = name;
       document.querySelector('#description').textContent = link.dataset.description;
-      document.querySelector('#pixel-note').hidden = id === 'otaru-snowlight';
-      document.querySelector('#otaru-note').hidden = id !== 'otaru-snowlight';
+      document.querySelector('#pixel-note').hidden = isOtaru;
+      document.querySelector('#otaru-note').hidden = !isOtaru;
+      if (isOtaru) {
+        document.querySelector('#otaru-credits').href = `https://github.com/bigmoumou/JH-T3-Code-Themes/blob/main/${id}/CREDITS.md`;
+      }
       document.querySelector('#source').href = `https://github.com/bigmoumou/JH-T3-Code-Themes/tree/main/${id}`;
       poster.src = `${id}/preview.png`;
       poster.alt = `${name} still preview`;

@@ -4,7 +4,7 @@
 
 <p align="center">
   <strong>A cozy little escape for your workspace.</strong><br>
-  Six pixel-art worlds and a painted winter canal for T3 Code.
+  Six pixel-art worlds and a painted winter canal by day and night for T3 Code.
 </p>
 
 <p align="center">
@@ -14,7 +14,7 @@
   <a href="#deep-sea">Deep Sea</a> ·
   <a href="#rainy-cafe">Rainy Cafe</a> ·
   <a href="#pillars-of-kings">Pillars of Kings</a> ·
-  <a href="#otaru-snowlight">Otaru Snowlight</a> ·
+  Otaru Snowlight (<a href="#otaru-snowlight">Night</a> · <a href="#otaru-snowlight-day">Day</a>) ·
   <a href="#installation">Installation</a> ·
   <a href="#make-it-your-own">Source &amp; rebuilding</a>
 </p>
@@ -34,7 +34,8 @@
   <a href="https://bigmoumou.github.io/JH-T3-Code-Themes/#rainy-cafe"><img src="rainy-cafe/preview.gif" alt="Explore Rainy Cafe in the live gallery" width="420"></a>
   <a href="https://bigmoumou.github.io/JH-T3-Code-Themes/#pillars-of-kings"><img src="pillars-of-kings/preview.gif" alt="Explore Pillars of Kings in the live gallery" width="420"></a>
   <br>
-  <a href="https://bigmoumou.github.io/JH-T3-Code-Themes/#otaru-snowlight"><img src="otaru-snowlight/preview.gif" alt="Explore Otaru Snowlight in the live gallery" width="844"></a>
+  <a href="https://bigmoumou.github.io/JH-T3-Code-Themes/#otaru-snowlight"><img src="otaru-snowlight/preview.gif" alt="Explore Otaru Snowlight at night in the live gallery" width="420"></a>
+  <a href="https://bigmoumou.github.io/JH-T3-Code-Themes/#otaru-snowlight-day"><img src="otaru-snowlight-day/preview.png" alt="Explore Otaru Snowlight by day in the live gallery" width="420"></a>
 </p>
 
 ## Choose your world
@@ -47,7 +48,8 @@
 | **[Deep Sea](#deep-sea)** | A living underwater reef | Swimming fish and drifting jellyfish | [JSON](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/deep-sea/theme.json) |
 | **[Rainy Cafe](#rainy-cafe)** | A Japanese cafe on a rainy night | Window droplets, little companions, and rising coffee steam | [JSON](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/rainy-cafe/theme.json) |
 | **[Pillars of Kings](#pillars-of-kings)** | A sunlit river gorge guarded by stone kings | Drifting mist, swallows, and shimmering water | [JSON](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/pillars-of-kings/theme.json) |
-| **[Otaru Snowlight](#otaru-snowlight)** | A painted winter night on the Otaru Canal | Snow candles, falling snow, and rippling reflections | [JSON](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/otaru-snowlight/theme.json) + [WebP](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/otaru-snowlight/otaru-snowlight.webp) |
+| **[Otaru Snowlight Night](#otaru-snowlight)** | A painted winter night on the Otaru Canal | Snow candles, falling snow, and rippling reflections | [JSON](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/otaru-snowlight/theme.json) + [WebP](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/otaru-snowlight/otaru-snowlight.webp) |
+| **[Otaru Snowlight Day](#otaru-snowlight-day)** | A bright winter morning on the canal | Soft flurries, sheltered flames and sunlit reflections | [JSON](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/otaru-snowlight-day/theme.json) + [WebP](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/otaru-snowlight-day/otaru-snowlight-day.webp) |
 
 ## Corsair Cove
 
@@ -129,17 +131,30 @@
 
 **Five candles light a snowy path along the Otaru Canal.**
 
+Switch between [Night](https://bigmoumou.github.io/JH-T3-Code-Themes/#otaru-snowlight) and [Day](https://bigmoumou.github.io/JH-T3-Code-Themes/#otaru-snowlight-day) in the gallery. Both editions are animated. The recording shows the night edition.
+
 <a href="https://bigmoumou.github.io/JH-T3-Code-Themes/#otaru-snowlight"><img src="otaru-snowlight/preview.gif" alt="Snow falls over the Otaru Canal as candles flicker along the path and amber reflections ripple under the warehouses" width="880"></a>
 
 - **Candlelight in the snow.** Five flames flicker independently, lighting the walls of the little hollows carved around them.
 - **A moving reflection.** Small waves break the reflections of the warehouse windows into drifting ribbons of gold.
 - **Snow at the edges.** Four layers of snow cross the canal at different speeds. A thin ridge of frost settles on the composer and the selected thread.
 
-**[Open live demo](https://bigmoumou.github.io/JH-T3-Code-Themes/#otaru-snowlight)** · [Theme JSON](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/otaru-snowlight/theme.json) + [Required WebP](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/otaru-snowlight/otaru-snowlight.webp) · [Source](otaru-snowlight/) · [GIF recording](otaru-snowlight/preview.gif) · [Canal video (MP4)](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/otaru-snowlight/otaru-snowlight.mp4) · [High-resolution still](otaru-snowlight/preview.png)
+**[Open night demo](https://bigmoumou.github.io/JH-T3-Code-Themes/#otaru-snowlight)** · [Theme JSON](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/otaru-snowlight/theme.json) + [Required WebP](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/otaru-snowlight/otaru-snowlight.webp) · [Source](otaru-snowlight/) · [GIF recording](otaru-snowlight/preview.gif) · [Canal video (MP4)](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/otaru-snowlight/otaru-snowlight.mp4) · [High-resolution still](otaru-snowlight/preview.png)
 
-The painted scene and animation adapt [t-konno’s photograph of Otaru Snow Light Path 2013](https://commons.wikimedia.org/wiki/File:%E5%B0%8F%E6%A8%BD%E9%9B%AA%E3%81%82%E3%81%8B%E3%82%8A%E3%81%AE%E8%B7%AF2013%EF%BC%88Otaru_Snow_Light_Path_2013%EF%BC%89_-_panoramio_%281%29.jpg) under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). [Artwork credits and changes](otaru-snowlight/CREDITS.md).
+### Otaru Snowlight Day
 
-*The looping GIFs are recordings of offline T3 layouts with sample English conversations at 880 × 495 and 10 fps. Corsair Cove, Neon Alley and Pillars of Kings run for 32 seconds each, Otaru Snowlight for 30, Frozen Tundra for 24 and Deep Sea for 14. Rainy Cafe shows 32 seconds starting 20 seconds into its companion cycle. Corsair Cove, Neon Alley and Otaru Snowlight use a wide desktop layout (2560 × 1440 at 125% scaling). Select a picture to open the live gallery.*
+**The first sunlight reaches the warehouse roofs.**
+
+<a href="https://bigmoumou.github.io/JH-T3-Code-Themes/#otaru-snowlight-day"><img src="otaru-snowlight-day/preview.png" alt="Otaru on a clear winter morning, with sunlight on the snowbanks, red brick reflections and a light T3 workspace" width="880"></a>
+
+- **Morning on the canal.** A breeze breaks the reflections of blue sky, sunlit snow and red brick into narrow ribbons. The streetlamps are off. Five small flames still flicker in the shade.
+- **A light workspace.** Pale blue glass softens the scene behind the text. A little snow gathers on the active thread and the composer.
+
+**[Open day demo](https://bigmoumou.github.io/JH-T3-Code-Themes/#otaru-snowlight-day)** · [Theme JSON](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/otaru-snowlight-day/theme.json) + [Required WebP](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/otaru-snowlight-day/otaru-snowlight-day.webp) · [Source](otaru-snowlight-day/) · [High-resolution still](otaru-snowlight-day/preview.png)
+
+Both editions adapt [t-konno’s photograph of Otaru Snow Light Path 2013](https://commons.wikimedia.org/wiki/File:%E5%B0%8F%E6%A8%BD%E9%9B%AA%E3%81%82%E3%81%8B%E3%82%8A%E3%81%AE%E8%B7%AF2013%EF%BC%88Otaru_Snow_Light_Path_2013%EF%BC%89_-_panoramio_%281%29.jpg) under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). [Night credits](otaru-snowlight/CREDITS.md) · [Day credits](otaru-snowlight-day/CREDITS.md)
+
+*The looping GIFs are recordings of offline T3 layouts with sample English conversations at 880 × 495 and 10 fps. Corsair Cove, Neon Alley and Pillars of Kings run for 32 seconds each, Otaru Snowlight Night for 30, Frozen Tundra for 24 and Deep Sea for 14. Rainy Cafe shows 32 seconds starting 20 seconds into its companion cycle. Corsair Cove, Neon Alley and Otaru Snowlight use a wide desktop layout (2560 × 1440 at 125% scaling). Select a picture to open the live gallery.*
 
 ## Installation
 
@@ -183,6 +198,12 @@ Save theme.json as otaru-snowlight.json beside otaru-snowlight.webp in the theme
 Use dark appearance and keep the CSS unchanged.
 ```
 
+```text
+Install the otaru-snowlight-day theme from https://github.com/bigmoumou/JH-T3-Code-Themes.
+Save theme.json as otaru-snowlight-day.json beside otaru-snowlight-day.webp in the themes directory.
+Use light appearance and keep the CSS unchanged.
+```
+
 <details>
 <summary><strong>Installation steps for agents and manual setup</strong></summary>
 
@@ -190,7 +211,12 @@ Use dark appearance and keep the CSS unchanged.
 2. Download `<id>/theme.json` from this repository and preserve its CSS exactly. Neon Alley (97,074 CSS characters) and Corsair Cove (51,212) need T3 Code 0.1.11 or later (nightly `20261117.4825` or later), which accepts 100,000 characters; Pillars of Kings (49,406) needs 0.1.10 or later. On an older build, use the [compact versions](#compatibility--practical-notes) instead.
 3. Save it as `<id>.json` in the **server environment's** themes directory. Write a temporary file and rename it into place.
 
-   **Otaru Snowlight requires both files.** Save the [WebP](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/otaru-snowlight/otaru-snowlight.webp) as `otaru-snowlight.webp` in the same directory as `otaru-snowlight.json`. The video and previews are optional.
+   **Each Otaru edition needs its own pair of files.** Place the matching WebP next to the renamed JSON. You can install both editions side by side.
+
+   | Edition | Save the JSON as | Required animation |
+   | :-- | :-- | :-- |
+   | Night | `otaru-snowlight.json` | [`otaru-snowlight.webp`](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/otaru-snowlight/otaru-snowlight.webp) |
+   | Day | `otaru-snowlight-day.json` | [`otaru-snowlight-day.webp`](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/otaru-snowlight-day/otaru-snowlight-day.webp) |
 
    | Default environment | Themes directory |
    | :-- | :-- |
@@ -199,7 +225,7 @@ Use dark appearance and keep the CSS unchanged.
 
    With `T3CODE_HOME`, use its `userdata/themes/` directory. With a custom state directory, use its `themes/` subdirectory.
 
-4. Call `t3_theme_set` with the chosen `themeId` and the appearance in its JSON. Use `light` for Pillars of Kings and `dark` for the other six themes. If the T3 CLI is available, use:
+4. Call `t3_theme_set` with the chosen `themeId` and the appearance in its JSON. Use `light` for Pillars of Kings and Otaru Snowlight Day, and `dark` for all other editions. If the T3 CLI is available, use:
 
    ```sh
    t3 theme set corsair-cove
@@ -215,6 +241,8 @@ Use dark appearance and keep the CSS unchanged.
    t3 theme set pillars-of-kings
    # or
    t3 theme set otaru-snowlight
+   # or
+   t3 theme set otaru-snowlight-day
    ```
 
 5. Without activation tools, select the theme and its matching light or dark appearance under **Settings → Appearance**.
@@ -234,10 +262,10 @@ The custom theme files can stay in place for later use.
 ## Compatibility & practical notes
 
 - **Custom CSS required.** Frozen Tundra, Deep Sea and Rainy Cafe fit the original 20,000-character limit (developed on Windows with T3 Code `0.1.10-nightly.20261114.4669`). Pillars of Kings, a light theme, needs the 50,000-character limit of T3 Code 0.1.10. Corsair Cove and Neon Alley need the 100,000-character limit of T3 Code 0.1.11 (nightly `20261117.4825`) or later.
-- **Otaru Snowlight.** Use a build that supports a companion WebP background. Tested with T3 Code `0.1.16` on macOS and `0.1.17-nightly.20261214.6235` on Windows.
+- **Otaru Snowlight.** Both editions require companion WebP support and have been tested on Windows. The night edition was also tested on macOS with T3 Code `0.1.16`.
 - **Older builds.** The earlier compact versions (under 20,000 characters) remain available: [Corsair Cove](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/b12ee63cd195d2263eacce6ad0d6bfff93555172/corsair-cove/theme.json) · [Neon Alley](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/b12ee63cd195d2263eacce6ad0d6bfff93555172/neon-alley/theme.json).
 - **Desktop and web.** These environment themes do not apply to the native mobile app.
-- **Local artwork.** The six pixel-art themes embed their artwork. Otaru Snowlight reads its animation from the companion WebP. The installed themes run without remote assets or injected JavaScript.
+- **Local artwork.** The six pixel-art themes embed their artwork. Each Otaru edition reads its own local WebP. The installed themes run without remote assets or injected JavaScript.
 - **Continuous animation.** CPU/GPU use is higher than with a static theme and varies with the machine, window size, and display scaling. Switch to a built-in theme for a static workspace.
 - **Layout-dependent styling.** Some selectors extend beyond T3's documented stable hooks. Future T3 updates may require adjustments; the previews do not cover every panel configuration.
 
@@ -245,15 +273,15 @@ The custom theme files can stay in place for later use.
 
 | File in each theme folder | Purpose |
 | :-- | :-- |
-| `art.py` | Draws pixel-art sprites or, for Otaru, snow, frost and lamp halos. |
+| `art.py` | Draws pixel-art sprites or, for Otaru, snow, frost and lighting. |
 | `paint.py` (Pillars of Kings, Corsair Cove, Neon Alley) | Paints the soft, out-of-focus distance behind the pixel art. |
 | `side.py`, `robots.py` (Neon Alley) | Draw the lane's side walls and the robots. |
-| `scene.png`, `scene.lights.json` (Otaru Snowlight) | Painted canal and light positions. See the [artwork credits](otaru-snowlight/CREDITS.md). |
+| `scene.png`, `scene.lights.json` (Otaru Snowlight) | Painted canal and light positions. See the [night](otaru-snowlight/CREDITS.md) and [day](otaru-snowlight-day/CREDITS.md) artwork credits. |
 | `river.py`, `wicks.py`, `render.py` (Otaru Snowlight) | Simulate water and candlelight and encode the looping WebP. |
 | `winter.css` (Otaru Snowlight) | Styles the workspace and animates the falling snow. |
 | `build_theme.py` | Builds the theme CSS and the English demo. |
-| `theme.json` | Ready-to-install theme. Otaru also needs `otaru-snowlight.webp`. |
-| `preview.gif` | Looping animated demonstration shown above. |
+| `theme.json` | Ready-to-install theme. Each Otaru edition also needs its matching `<id>.webp`. |
+| `preview.gif` | One looping demonstration per world, shared across day and night editions. |
 | `preview.png` | High-resolution English demonstration still. |
 
 Rebuilding the pixel-art themes requires Python 3, NumPy, and Pillow with WebP support. Pillars of Kings, Corsair Cove and Neon Alley also require Pillow with AVIF support.
@@ -269,15 +297,16 @@ The six pixel-art builders also write `scene.svg`, `sheet.png`, and `mock.html` 
 For Otaru Snowlight, run the following from the repository root. The checked-in WebP lets you skip `render.py` when changing only the CSS or palette.
 
 ```sh
-cd otaru-snowlight
-python -m pip install numpy pillow scipy imageio-ffmpeg
+cd otaru-snowlight   # or otaru-snowlight-day
+python -m pip install numpy pillow scipy
 python render.py
 python verify.py
 python build_theme.py
-python movie.py   # optional, exports the 10-second scene video
 ```
 
-The Otaru builder writes `theme.json` and an English `mock.html` next to the WebP. The animated image includes a static strip for reduced motion. Keep the original square canvas when rebuilding it. All theme builders should report **`problems: none`** before installation.
+Each Otaru builder writes `theme.json` and an English `mock.html` next to the WebP. The animated image includes a static strip for reduced motion. Keep the original square canvas when rebuilding it. All theme builders should report **`problems: none`** before installation.
+
+To export the optional 10-second night video, install `imageio-ffmpeg` and run `python movie.py` in `otaru-snowlight/`.
 
 | Theme | Published CSS length | Build budget | Remaining |
 | :-- | --: | --: | --: |
@@ -287,13 +316,16 @@ The Otaru builder writes `theme.json` and an English `mock.html` next to the Web
 | Deep Sea | 19,964 characters | 20,000 | 36 |
 | Rainy Cafe | 19,461 characters | 20,000 | 539 |
 | Pillars of Kings | 49,406 characters | 50,000 | 594 |
-| Otaru Snowlight | 47,460 characters | 100,000 | 52,540 |
+| Otaru Snowlight Night | 47,460 characters | 100,000 | 52,540 |
+| Otaru Snowlight Day | 41,982 characters | 100,000 | 58,018 |
 
 Different Pillow and image encoder versions can change the encoded size. Recheck the budget after rebuilding. The published JSON files are the reference artifacts.
 
 ### Update the live gallery
 
-After updating a theme, regenerate its demo from the published JSON and the English mock:
+For a day and night pair, record only one edition. Give each edition its own `preview.png` and live demo, and link each README image to the corresponding scene.
+
+After updating a theme, regenerate its demo from the published JSON and the English mock.
 
 ```sh
 python build_gallery.py
