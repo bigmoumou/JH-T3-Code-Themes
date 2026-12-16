@@ -5,7 +5,7 @@ import json
 import re
 import xml.etree.ElementTree as ET
 from urllib.parse import unquote
-from math import floor,cos,pi
+from math import floor
 import imageio_ffmpeg as ff
 
 INK = np.array([255.,252.,250.],'f')
@@ -38,14 +38,12 @@ class Flakes:
     def __init__(self, xml, css, layer):
         tile=ET.fromstring(xml)
         self.w,self.h=int(tile.get('width')),int(tile.get('height'))
-        self.name=['far','mid','near','close'][layer]
-        self.dx=[52,56,72,118][layer]
-        self.gust=[9,18,30,48][layer]
+        wind=re.search(r'--ot-breeze:ot-wind ([\d.]+)s linear\(([^)]+)\) infinite',css)
+        self.wind_time=float(wind[1])
+        self.stops=np.fromstring(wind[2],sep=',')
+        self.phase=np.linspace(0.,1.,len(self.stops))
         self.period=[11.9,8.7,6.85,5.46][layer]/SPEED
         self.offset=[4.2,7.4,3.2,2.7][layer]
-        keys=css.split('@keyframes ot-'+self.name+'{')[1].split('}}')[0]
-        moves=re.findall(r'([0-9]+)%\{transform:translate3d\(([-0-9]+)',keys)
-        self.stops,self.steps=np.array(moves,dtype='f').T
         self.soft=float(re.search(r"<stop offset='([.0-9]+)'",xml)[1])
         self.flakes=[]
         for g in groups(tile,'g'):
@@ -56,13 +54,7 @@ class Flakes:
     def draw(self,out,time):
         # Match the two superposed translations of the theme keyframes.
         mid=(time+self.offset)/self.period%1
-        gust=(time+2.)/(19.3/SPEED)%1
-        points=[0,.14,.36,.51,.69,.86,1.]
-        vals=[0,-.5,1,.45,-.95,.23,0]
-        i=int(np.searchsorted(points,gust,side='right'))-1
-        t=(gust-points[i])/(points[i+1]-points[i])
-        breeze=self.gust*(vals[i]+(vals[i+1]-vals[i])*(1.-cos(pi*t))/2.)
-        dx=np.interp(100*mid,self.stops,self.steps)-self.dx+breeze
+        dx=self.w*np.interp((time/self.wind_time)%1,self.phase,self.stops)
         dy=self.h*mid
         for x,y,rx,ry,a in self.flakes:
             # Small subpixel kernels keep distant flakes from strobing.
@@ -100,7 +92,7 @@ def export():
         with Image.open(TARGET) as source:
             for i in range(N):
                 source.seek(i)
-                rgb=np.asarray(source.convert('RGB'))[:H].copy()
+                rgb=np.asarray(source.crop((0,0,W,H)).convert('RGB')).copy()
                 draw_glow(rgb,glow,i/FPS)
                 for layer in snow:
                     layer.draw(rgb,i/FPS)

@@ -9,10 +9,21 @@ from wicks import ROOT
 
 NAME = 'otaru-snowlight'
 TARGET = ROOT / (NAME+'.webp')
-# The unlit lower half is stored below the viewport for reduced motion.
+# One art file in T3. Above the fox sheet are the live canal and its
+# reduced-motion strip. Only the canal changes between WebP frames.
 STRIP = 512
+FOX_TOP = H + STRIP
+TILE, COLS, ROWS = 64, 24, 37
+CANVAS = (W, FOX_TOP + TILE * ROWS)
+MAX_BYTES = 16 * 1024 * 1024
 L, T = 160, 576
 AREA = np.s_[T:, L:]
+
+
+def fox_sheet():
+    with Image.open(ROOT / 'snowfox.png') as source:
+        assert source.size == (W, TILE * ROWS) and TILE * COLS == W
+        return source.convert('RGBA')
 
 
 def u24(n):
@@ -33,7 +44,9 @@ def frame(x,y,w,h,webp):
     # Keep only the alpha and image payload of the still WebP. Frames are
     # opaque over moving pixels and transparent over the static plate.
     assert x%2==y%2==0
-    header=u24(x//2)+u24(y//2)+u24(w-1)+u24(h-1)+u24(1000//FPS)+b'\0'
+    # The full frame replaces even transparent pixels when a loop restarts.
+    flags = 2 if (w, h) == CANVAS else 0
+    header=u24(x//2)+u24(y//2)+u24(w-1)+u24(h-1)+u24(1000//FPS)+bytes([flags])
     payload=b''
     i=12
     while i<len(webp):
@@ -50,7 +63,7 @@ def pack(scene, quality, target=TARGET):
     """First full frame is lossless. All other frames are transparent
     deltas on a shared, never-cleared canvas. No flicker on the buildings."""
     start=perf_counter()
-    ext=b'\x12\0\0\0'+u24(W-1)+u24(H+STRIP-1)
+    ext=b'\x12\0\0\0'+u24(W-1)+u24(CANVAS[1]-1)
     animation=bytearray(b'WEBP'+chunk(b'VP8X',ext)+chunk(b'ANIM',bytes(6)))
     inside=scene.animate[AREA]
     alpha=inside.astype('uint8')*255
@@ -62,25 +75,28 @@ def pack(scene, quality, target=TARGET):
         if i==0:
             # Pass frame zero through the identical lossy codec once, then
             # reuse those decoded pixels. Never flash the still at the seam.
-            full=Image.fromarray(np.vstack((scene.base,scene.base[-STRIP:])))
+            full=Image.new('RGBA',CANVAS)
+            full.paste(Image.fromarray(np.vstack((scene.base,scene.base[-STRIP:]))))
+            full.paste(fox_sheet(), (0, FOX_TOP))
             layer=Image.open(BytesIO(patch)).convert('RGBA')
             full.paste(layer,(L,T),layer)
-            animation+=frame(0,0,*full.size,encode_image(full,lossless=True))
+            # Keep the source sheet byte-exact even where alpha is zero.
+            animation+=frame(0,0,*full.size,encode_image(full,lossless=True,quality=70,exact=True))
         else:
             animation+=frame(L,T,rgba.shape[1],rgba.shape[0],patch)
         if i%50==0:
             print(f'{i+1}/{N}, {len(animation):,} bytes, {perf_counter()-start:.1f}s',flush=True)
     stream=b'RIFF'+struct.pack('<I',len(animation))+animation
-    if len(stream)>15_985_000:
+    if len(stream)>MAX_BYTES:
         print('Over portable size target, lowering WebP quality',len(stream),quality)
         assert quality>65
         return pack(scene,quality-2,target)
     tmp=target.with_suffix('.pending.webp')
     tmp.write_bytes(stream)
     with Image.open(tmp) as decoded:
-        assert decoded.size==(W,H+STRIP) and decoded.n_frames==N and decoded.info['loop']==0
+        assert decoded.size==CANVAS and decoded.n_frames==N and decoded.info['loop']==0
         decoded.seek(N-1)
-        assert np.array_equal(np.asarray(decoded.convert('RGB'))[H:],scene.base[-STRIP:])
+        assert np.array_equal(np.asarray(decoded.convert('RGB'))[H:FOX_TOP],scene.base[-STRIP:])
     tmp.replace(target)
     print(f'{target.name} | {len(stream):,} bytes | q{quality} | {FPS} fps | {N/FPS:.1f}s',flush=True)
 

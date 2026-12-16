@@ -5,6 +5,7 @@ import xml.etree.ElementTree as ET
 from urllib.parse import unquote
 from PIL import Image
 from art import snow_assets
+from render import CANVAS, MAX_BYTES, N
 from wicks import ROOT
 
 SLUG = 'otaru-snowlight'
@@ -138,7 +139,7 @@ button{display:grid;place-items:center;color:#231d19;background:#f4c384;border-r
 <div data-chat-canvas><div class="messages-timeline-scroll"><div><div data-timeline-row-kind="message" data-message-role="user"><div data-user-message-bubble>What should I look for on a winter walk in Otaru?</div></div>
 <div data-timeline-row-kind="message" data-message-role="assistant"><div class="chat-markdown">
 <p>Follow the canal toward the bridge. Five small candles light the snowbank along the path.</p>
-<p>Watch the reflections below the old warehouses. Each ripple breaks a strip of warm window light into little pools of gold.</p>
+<p>Watch the amber reflections under the warehouses. A little snow fox sometimes peeks over the snow beside the candle above the input box.</p>
 <pre class="chat-markdown-codeblock"><code>t3 theme set otaru-snowlight</code></pre>
 </div></div></div></div></div>
 <div data-chat-composer-overlay><div data-chat-composer-stack><div data-slot="composer-shell" data-context-row="true"><div data-slot="composer-host"><form data-chat-composer-form><div style="position:relative"><div data-chat-composer-main-surface><div data-chat-composer-surface><div data-chat-composer-body>
@@ -163,16 +164,16 @@ def pack_css(css, assets):
     outer = re.sub(r'url\("data:image/svg\+xml,[^"]+"\)', 'none', css)
     assert not re.search(r'@[A-Z]+@|@import|image-set\(|\bsrc\(|url\(',outer)
     assert all('url(' not in re.sub(r'url\(#[a-z]+\)', '', value.split(',', 1)[1].replace('%23', '#'))
-               for value in assets.values())
+               for value in assets.values() if value.startswith('url('))
     assert len(css.encode('utf-16-le')) // 2 <= 100_000
     return css
 
 
 def main():
     bg = ROOT / (SLUG + '.webp')
-    assert bg.stat().st_size <= 16_000_000
+    assert bg.stat().st_size <= MAX_BYTES
     with Image.open(bg) as animation:
-        assert animation.size == (1536,1536) and animation.n_frames == 250
+        assert animation.size == CANVAS and animation.n_frames == N
         assert animation.info['loop'] == 0
     css = pack_css((ROOT/'winter.css').read_text(encoding='utf-8'), snow_assets())
     for uri in re.findall(r'url\("data:image/svg\+xml,([^"]+)"\)', css):

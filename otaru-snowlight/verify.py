@@ -1,10 +1,18 @@
 """Decode every frame, checking registration, motion and the wrap."""
-from render import TARGET,STRIP
+from render import TARGET, STRIP, FOX_TOP, CANVAS, MAX_BYTES, TILE, COLS, ROWS, fox_sheet
 from river import H,W, N,FPS,WATER,surface_mask, np, Image
 from wicks import PLATE, SEATS, Wick
 import sys
 
 def check():
+    sprites=np.asarray(fox_sheet())
+    cells=sprites.reshape(ROWS,TILE,COLS,TILE,4).transpose(0,2,1,3,4).reshape(-1,TILE,TILE,4)
+    assert len(cells)==888
+    # Empty snow at either end, a full seated pose, and room at all edges.
+    alpha=cells[:,:,:,3]
+    assert alpha[0].max()==alpha[-1].max()==0 and (alpha[318]>128).sum()>1000
+    assert alpha[:,[0,-1],:].max()<=12 and alpha[:,:,[0,-1]].max()<=12
+    assert not np.array_equal(cells[318],cells[579])
     base=np.asarray(Image.open(PLATE).convert('RGB'))
     mask=surface_mask(WATER)
     moving=mask>0
@@ -17,10 +25,12 @@ def check():
     sampled=[]
     cand=[]
     with Image.open(TARGET) as reader:
-        assert reader.size==(W,H+STRIP) and reader.n_frames==N and reader.info['loop']==0
+        assert reader.size==CANVAS and reader.n_frames==N and reader.info['loop']==0
         for i in range(N):
             reader.seek(i)
-            frame=np.asarray(reader.convert('RGB'))
+            rgba=np.asarray(reader.convert('RGBA'))
+            assert np.array_equal(rgba[FOX_TOP:],sprites), f'Fox sheet changed in frame {i}'
+            frame=rgba[:FOX_TOP,:,:3]
             assert reader.info['duration']==1000//FPS
             assert np.array_equal(frame[H:],base[-STRIP:])
             assert np.array_equal(frame[:576],base[:576])
@@ -60,7 +70,7 @@ def check():
     assert np.all(amp[:,0]>12) and np.all(amp[:,1]>.3)
     print('Candle independence: maximum abs correlation',np.max(np.abs(np.corrcoef(c[:,:,0].T)-np.eye(5))))
     assert np.max(np.abs(np.corrcoef(c[:,:,0].T)-np.eye(5)))<.93
-    assert TARGET.stat().st_size<16_000_000
+    assert TARGET.stat().st_size<=MAX_BYTES
     print('PASS', TARGET.stat().st_size)
 if __name__=='__main__':
     check()

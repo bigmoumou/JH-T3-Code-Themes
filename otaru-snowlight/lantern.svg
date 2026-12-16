@@ -1,0 +1,76 @@
+<defs>
+  <radialGradient id='ember'>
+    <stop stop-color='#fff4b9'/>
+    <stop offset='.21' stop-color='#ffd786' stop-opacity='.88'/>
+    <stop offset='.51' stop-color='#ffab45' stop-opacity='.49'/>
+    <stop offset='.79' stop-color='#ff9941' stop-opacity='.13'/>
+    <stop offset='1' stop-color='#ff973a' stop-opacity='0'/>
+  </radialGradient>
+  <radialGradient id='burrow' cx='.52' cy='.64' r='.6'>
+    <stop stop-color='#efd29c'/>
+    <stop offset='.36' stop-color='#e4ac71'/>
+    <stop offset='.68' stop-color='#ddcbb6'/>
+    <stop offset='.92' stop-color='#cdd0d8'/>
+    <stop offset='1' stop-color='#a3b4cb'/>
+  </radialGradient>
+  <linearGradient id='hollow' x2='0' y2='1'>
+    <stop stop-color='#92523e'/>
+    <stop offset='.45' stop-color='#ca7034'/>
+    <stop offset='.83' stop-color='#e09842'/>
+    <stop offset='1' stop-color='#f2c27b'/>
+  </linearGradient>
+  <linearGradient id='front' x2='0' y2='1'>
+    <stop stop-color='#e4dbcc'/>
+    <stop offset='.41' stop-color='#d9cdbd'/>
+    <stop offset='1' stop-color='#adb4c0'/>
+  </linearGradient>
+  <linearGradient id='wick' x2='0' y2='1'>
+    <stop stop-color='#ffe6a5'/>
+    <stop offset='.52' stop-color='#ffebbd'/>
+    <stop offset='.87' stop-color='#ffe4ae'/>
+    <stop offset='1' stop-color='#ffd49d'/>
+  </linearGradient>
+  <linearGradient id='blend' x2='0' y2='1' gradientUnits='userSpaceOnUse' y1='-6.5'>
+    <stop stop-color='white'/><stop offset='.64' stop-color='white' stop-opacity='.77'/><stop offset='1' stop-color='white' stop-opacity='0'/>
+  </linearGradient>
+  <mask id='base' maskUnits='userSpaceOnUse' x='-36' y='-29' width='72' height='32'>
+    <rect x='-36' y='-29' width='72' height='32' fill='url(#blend)'/>
+  </mask>
+</defs>
+<svg x='@ANCHOR@%' width='1' height='1' overflow='visible'>
+  <g transform='translate(@OFFSET@ 60)'>
+    <g class='light'>
+      <ellipse cy='-14' rx='40' ry='24' fill='url(#ember)' opacity='.36'/>
+      <ellipse cy='-5' rx='43' ry='10' fill='url(#ember)' opacity='.39'/>
+    </g>
+    <g mask='url(#base)'>
+    <path d='M-31 -2.7Q-23 -5 -20 -11Q-17 -12 -16 -16C-13 -24 -8 -24 -6 -25Q-3 -27 2 -26Q8 -26 11 -23C18 -20 14 -12 23 -7Q26 -4 32 -3Q14 -1 8 -1.57L-9 -1.55Z' fill='url(#burrow)'/>
+    <path d='M-21 -10Q-18 -12 -16 -17C-14 -20 -14 -22 -9 -23Q-7 -23.3 -5 -25.5Q-1 -27 4 -26Q8 -26 12 -22.6Q8 -24 6 -23.5C3 -22.5 1 -24.6 -3 -23Q-7 -20 -9 -21Q-12 -21 -14 -17Q-17 -12 -21 -10' fill='#ebe9df'/>
+    <path d='M-9 -8C-10 -16 -6 -21 -.5 -21Q8 -21 9 -9Q4 -5 -9 -8' fill='url(#hollow)'/>
+    <path d='M-10 -10Q-9 -22 0 -21Q-7 -20 -8 -10Z' fill='#c28147' opacity='.68'/>
+    <g class='light'>
+      <ellipse cy='-12' rx='17' ry='12' fill='url(#ember)'/>
+      <ellipse cy='-10' rx='11' ry='5' fill='url(#ember)' opacity='.75'/>
+    </g>
+    <path d='M-5.1 -8.9Q0 -10.4 5 -9L4.4 -6.5H-4.7Z' fill='#efce96'/>
+    <path d='M-.35 -9L0 -11' stroke='#835746' stroke-width='.67'/>
+    <g transform='translate(0 -10)'>
+      <g class='lean'>
+        <g class='flame'>
+          <ellipse cy='-3.3' rx='7' ry='6.4' fill='url(#ember)'/>
+          <path fill='url(#wick)' d='M.52 -8.2C1 -4.8 2.9 -3.29 1.75 -1.1C.85 .57 -1.5 .1 -1.95 -1.57C-2.51 -3.91 -.47 -5 .52 -8.2'/>
+        </g>
+      </g>
+    </g>
+    <path d='M-32 -2.4Q-23 -3.9 -19 -6Q-16.5 -7 -13 -9Q-9 -11 -5 -8Q2 -6.4 6 -8Q10 -10 15 -8Q21 -6 22 -5Q25 -3.7 33 -2.4Q23 -2 17 -1.3Q10 -1.7 5 -.91Q-1 -.3 -8 -1.05Q-14 -1.4 -19 -1.23Q-26 -1.8 -32 -2.4' fill='url(#front)'/>
+    <path d='M-14 -8.5Q-9 -11.1 -5 -8Q0 -6.5 6 -8Q10 -10.2 15 -8Q11 -9 7 -6.5Q2 -4 -7 -7.6Q-10 -9 -14 -8.5' fill='#e9dec9'/>
+    </g>
+    <g class='light' fill='url(#ember)'>
+      <ellipse cy='-6.3' rx='21' ry='7' opacity='.64'/>
+      <ellipse cy='-1.5' rx='40' ry='10' opacity='.29'/>
+      <ellipse cy='.3' rx='24' ry='4' opacity='.30'/>
+      <ellipse cy='1.1' rx='4.5' ry='6.4' opacity='.16'/>
+    </g>
+    <path d='M-11 -20h.1M-16 -9h.1M-2 -26h.32M6 -24h.14M12 -19h.5M19 -7h.3M-4 -6h.16' stroke='#ece8df' stroke-width='1.1' stroke-linecap='round'/>
+  </g>
+</svg>

@@ -22,7 +22,7 @@
   --ot-vapor:#accbf345;
   --ot-cloud:#afc9f127;
   --ot-frost:.56;
-  --ot-breeze:ot-wind calc(19.3s / var(--ot-snow-speed)) ease-in-out -2s infinite;
+  --ot-breeze:@BREEZE@;
 }
 @media (max-aspect-ratio: 6/5) { :root { --ot-y:70% } }
 @media (min-aspect-ratio: 2/1) { :root { --ot-y:87% } }
@@ -45,8 +45,8 @@
   box-shadow:0 1px 0 var(--ot-edge);
 }
 [data-chat-header] [data-slot=button]:hover {background-color:var(--ot-ice)}
-/* The first 1024 rows of a 1536 px sheet are the scene. An oversized box
-   restores the original cover scale; 2/3 restores the old focal point. */
+/* The visible canal occupies 1024 of 3904 rows. Scale the layer by
+   3904/1024 and the vertical focal point by the reciprocal, 16/61. */
 [data-chat-column]::before,
 [data-chat-column]::after,
 [data-chat-column] [data-workspace-area=conversation]::before,
@@ -57,74 +57,44 @@
   opacity:var(--ot-snow);
 }
 [data-chat-column]::before {
-  z-index:-5;bottom:auto;height:150%;opacity:1;
-  --ot-scene:var(--ot-x) calc(var(--ot-y) * 2 / 3);
+  z-index:-5;bottom:auto;height:381.25%;opacity:1;
+  --ot-scene:var(--ot-x) calc(var(--ot-y) * 16 / 61);
   background:var(--ot-lights) var(--ot-scene)/cover no-repeat,
     var(--ot-picture),var(--theme-background-image,var(--ot-sky)) var(--ot-scene)/cover no-repeat;
 }
 /* The wind is shared but the sway, speed and size depend on the distance.
    Each sheet falls by one exact tile and starts at a different phase. */
 [data-chat-column]::after {
-  inset:-397px -52px 0;
+  inset:-397px 0 0 -557px;
   background:@FAR@ repeat 0 0/557px 397px;
-  animation:ot-far calc(11.9s / var(--ot-snow-speed)) linear -4.2s infinite,var(--ot-breeze);
-  --ot-gust:9px;
+  animation:ot-fall calc(11.9s / var(--ot-snow-speed)) linear -4.2s infinite,var(--ot-breeze);
+  --ot-span:557px; --ot-drop:397px;
 }
 [data-chat-column] [data-workspace-area=conversation]::before {
-  inset:-467px -56px 0;
+  inset:-467px 0 0 -689px;
   background:@MID@ repeat 0 0/689px 467px;
-  animation:ot-mid calc(8.7s / var(--ot-snow-speed)) linear -7.4s infinite,var(--ot-breeze);
-  --ot-gust:18px;
+  animation:ot-fall calc(8.7s / var(--ot-snow-speed)) linear -7.4s infinite,var(--ot-breeze);
+  --ot-span:689px; --ot-drop:467px;
 }
 [data-chat-column] [data-workspace-area=conversation]::after {
-  inset:-547px -72px 0;
+  inset:-547px 0 0 -763px;
   background:@NEAR@ repeat 0 0/763px 547px;
-  animation:ot-near calc(6.85s / var(--ot-snow-speed)) linear -3.2s infinite,var(--ot-breeze);
-  --ot-gust:30px;
+  animation:ot-fall calc(6.85s / var(--ot-snow-speed)) linear -3.2s infinite,var(--ot-breeze);
+  --ot-span:763px; --ot-drop:547px;
 }
 [data-chat-column] [data-chat-canvas]::before {
-  inset:-635px -118px 0;
+  inset:-635px 0 0 -918px;
   background:@CLOSE@ repeat 0 0/918px 635px;
-  animation:ot-close calc(5.46s / var(--ot-snow-speed)) linear -2.7s infinite,var(--ot-breeze);
-  --ot-gust:48px;
+  animation:ot-fall calc(5.46s / var(--ot-snow-speed)) linear -2.7s infinite,var(--ot-breeze);
+  --ot-span:918px; --ot-drop:635px;
 }
 @keyframes ot-wind {
-  0%,100%{translate:0}
-  14%{translate:calc(-.5 * var(--ot-gust))}
-  36%{translate:var(--ot-gust)}
-  51%{translate:calc(.45 * var(--ot-gust))}
-  69%{translate:calc(-.95 * var(--ot-gust))}
-  86%{translate:calc(.23 * var(--ot-gust))}
+  from {translate:0}
+  to {translate:var(--ot-span)}
 }
-@keyframes ot-far {
-  0% {transform:translate3d(0,0,0)}
-  23% {transform:translate3d(-10px,91.31px,0)}
-  54% {transform:translate3d(13px,214.38px,0)}
-  77% {transform:translate3d(8px,305.69px,0)}
-  100% {transform:translate3d(0,397px,0)}
-}
-@keyframes ot-mid {
-  0% {transform:translate3d(0,0,0)}
-  21% {transform:translate3d(16px,98.07px,0)}
-  47% {transform:translate3d(7px,219.49px,0)}
-  75% {transform:translate3d(-17px,350.25px,0)}
-  100% {transform:translate3d(0,467px,0)}
-}
-@keyframes ot-near {
-  0% {transform:translate3d(0,0,0)}
-  19% {transform:translate3d(-21px,103.93px,0)}
-  39% {transform:translate3d(-30px,213.33px,0)}
-  61% {transform:translate3d(-12px,333.67px,0)}
-  83% {transform:translate3d(19px,454.01px,0)}
-  100% {transform:translate3d(0,547px,0)}
-}
-@keyframes ot-close {
-  0% {transform:translate3d(0,0,0)}
-  27% {transform:translate3d(36px,171.45px,0)}
-  48% {transform:translate3d(21px,304.8px,0)}
-  68% {transform:translate3d(-34px,431.8px,0)}
-  83% {transform:translate3d(-27px,527.05px,0)}
-  100% {transform:translate3d(0,635px,0)}
+@keyframes ot-fall {
+  from {transform:translate3d(0,0,0)}
+  to {transform:translate3d(0,var(--ot-drop),0)}
 }
 /* Indigo sidebar. The silhouette fades out below the labels. */
 
@@ -257,44 +227,111 @@ html .chat-markdown-codeblock {border-radius:15px!important;border-color:var(--o
   mask-image:linear-gradient(to top,#000 3px,#0007 12px,transparent 23px),
     linear-gradient(90deg,#000,transparent 12px,transparent calc(100% - 12px),#000);
 }
+/* The lower 18px sit on the 23px glass arc. Keep that contact line and
+   both 48px ends fixed. Only the snow above the rim changes depth. */
 [data-chat-composer-form] {position:relative}
 [data-chat-composer-form]::before {
-  content:""; position:absolute; z-index:14; pointer-events:none;
-  inset:-16px 3px auto;
-  height:22px;
-  background:@BANK@ center bottom/100% 100% no-repeat;
-  transform-origin:50% 83%;
-  filter:drop-shadow(0 1px 1px #3956774a);
+  content:""; position:absolute; z-index:14; pointer-events:none; user-select:none;
+  --ot-depth:16px;
+  inset:auto 0 calc(100% - 18px);
+  height:calc(18px + var(--ot-depth));
+  max-height:34px;
+  box-sizing:border-box;
+  border:0 solid transparent;
+  border-image-source:@BANK@;
+  border-image-slice:0 48 18 fill;
+  border-image-width:0 48px 18px;
+  border-image-repeat:stretch;
+  filter:drop-shadow(0 1px 1px #06112475);
   animation:ot-settle 55s ease-in-out -32s infinite;
-  transition:scale 1.65s ease,opacity 1.9s ease;
+  transition:max-height 1.45s ease,opacity 1.45s ease;
 }
 @keyframes ot-settle {
-  0%,100% {transform:scaleY(.49)}
-  30% {transform:scaleY(.75)}
-  68%,83% {transform:scaleY(1)}
-  90% {transform:scaleY(.85)}
+  0%,100% {height:calc(18px + var(--ot-depth) * .6)}
+  30% {height:calc(18px + var(--ot-depth) * .79)}
+  67%,83% {height:calc(18px + var(--ot-depth))}
+  91% {height:calc(18px + var(--ot-depth) * .88)}
 }
-[data-chat-composer-form]:focus-within::before {
-  scale:1 .81;
-}
-[data-chat-composer-form]:has(.composer-tiptap p:not(:empty)):not(:has(.composer-tiptap p:only-child > br:only-child))::before,
-[data-chat-composer-form]:has(.composer-tiptap [data-type=mention])::before {
-  scale:1 .28; opacity:.72;
+[data-chat-composer-form]:where(:focus-within)::before {max-height:calc(18px + var(--ot-depth) * .86)}
+/* A banner or a command drawer must win even with a draft in focus. */
+[data-chat-composer-form]:where(
+  :has(.composer-tiptap p:not(:empty)):not(:has(.composer-tiptap p:only-child > br:only-child)),
+  :has(.composer-tiptap.ProseMirror p > br:not(.ProseMirror-trailingBreak)),
+  :has(.composer-tiptap [data-type=mention])
+)::before {
+  max-height:22px; opacity:.76;
 }
 [data-chat-composer-form]:has([data-composer-banner-surface=attached],[data-composer-command-drawer])::before {
-  scale:1 .14;opacity:0;transition-duration:.12s;
+  opacity:0; transition-duration:.12s;
 }
 @media (max-width:760px) {
-  [data-chat-composer-form]::before {height:16px;top:-11px}
+  [data-chat-composer-form]::before {--ot-depth:12px}
   [data-chat-column] [data-workspace-area=conversation]::before {opacity:.72}
 }
+/* Read 24 columns of 64 px tiles below the canal and still strip.
+   The out-of-range frame 888 leaves the snow empty between visits. */
+@property --ot-kit { syntax:"<integer>"; inherits:false; initial-value:888 }
+@property --ot-pack { syntax:"<number>"; inherits:false; initial-value:1 }
+@keyframes ot-visit {
+  @ARRIVE@,100% {--ot-kit:0}
+  @LEAVE@ {--ot-kit:888;animation-timing-function:step-end}
+}
+@keyframes ot-ledge {
+  0%,100% {--ot-pack:.6}
+  30% {--ot-pack:.79}
+  67%,83% {--ot-pack:1}
+  91% {--ot-pack:.88}
+}
+/* One clock for the candle, its reflected light and the snow it shelters.
+   Keep the reflection within 9px of the rim and away from the first line. */
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  [data-chat-composer-form]::after {
+    content:""; pointer-events:none; user-select:none;
+    position:absolute; z-index:15; inset:-60px 0 auto; height:76px;
+    --ot-weather:@WEATHER@;
+    background:var(--ot-weather) center/100% 100% no-repeat;
+    transition:opacity 1.45s ease, translate 1.45s ease;
+  }
+  /* The border box spans all the blowing snow. The content box crops
+     one frame beside the candle and follows the changing snow depth. */
+  @supports (width:calc(1px * mod(5,2))) and (height:round(down,3px,1px)) {
+    [data-chat-composer-form]::after {
+      --ot-bank:8.2px;
+      --ot-bed:calc(11px - var(--ot-bank) * min(var(--ot-pack),var(--ot-rest,1)));
+      top:-70px; height:86px;
+      box-sizing:border-box;
+      padding:var(--ot-bed) calc(4% + 62px) calc(22px - var(--ot-bed)) calc(96% - 126px);
+      background:var(--ot-weather) center bottom/100% 76px no-repeat border-box,
+        var(--theme-background-image,none)
+        calc(-64px * mod(var(--ot-kit,888),24))
+        calc(-1536px - 64px * round(down,var(--ot-kit,888) / 24,1))/1536px 3904px no-repeat content-box;
+      animation:ot-visit @CYCLE@ steps(888,end) .55s infinite,ot-ledge 55s ease-in-out -32s infinite;
+      transition:opacity 1.45s ease,translate 1.45s ease,padding 1.45s ease;
+    }
+    [data-chat-composer-form]:where(:focus-within)::after {--ot-rest:.86}
+    @media(max-width:834px){[data-chat-composer-form]::after{--ot-bank:6.05px}}
+    @media(max-width:570px){[data-chat-composer-form]::after{--ot-bank:4.3px}}
+    @media(max-width:389px){[data-chat-composer-form]::after{--ot-bank:2.9px}}
+  }
+  [data-chat-composer-form]:where(
+    :has(.composer-tiptap p:not(:empty)):not(:has(.composer-tiptap p:only-child > br:only-child)),
+    :has(.composer-tiptap.ProseMirror p > br:not(.ProseMirror-trailingBreak)),
+    :has(.composer-tiptap [data-type=mention])
+  )::after {
+    --ot-rest:.53; opacity:.58; translate:0 2px;
+    transition-duration:.55s,1.45s,1.45s;
+  }
+  [data-chat-composer-form]:has([data-composer-banner-surface=attached],[data-composer-command-drawer])::after {
+    opacity:0; transition-duration:.12s;
+  }
+}
 @media (prefers-reduced-motion:reduce),(forced-colors:active) {
-  /* Bottom 512 rows are untouched paper. Register them over the water and
+  /* Rows 1024 through 1535 are still. Register them over the water and
      suppress all animated highlights without changing the remaining scene. */
   [data-chat-column]::before {--ot-lights:none}
   [data-chat-column]::after {
-    --ot-still:var(--ot-x) calc((var(--ot-y) * 2 + 100%) / 3);
-    z-index:-4;inset:auto 0 0;height:150%;opacity:1;
+    --ot-still:var(--ot-x) calc((var(--ot-y) * 16 + 800%) / 61);
+    z-index:-4;inset:-50% 0 auto;height:381.25%;opacity:1;
     background:var(--ot-still-tint),var(--theme-background-image,var(--ot-sky)) var(--ot-still)/cover no-repeat;
     mask:@STILL@ var(--ot-still)/cover no-repeat;
   }
@@ -339,7 +376,6 @@ html .chat-markdown-codeblock {border-radius:15px!important;border-color:var(--o
 [data-chat-composer-overlay] [data-slot=composer-shell]:focus-within{
   box-shadow:0 9px 29px #02091d63,inset 0 1px 0 #f3dfbb6b,inset 0 0 0 1px #edbd8075,0 0 14px #ffbe5914!important;
 }
-[data-chat-composer-form]::before{filter:drop-shadow(0 1px 1.2px #071027b5)}
 [data-user-message-bubble]{
   background:linear-gradient(118deg,#46342eef,#28354bf0 92%)!important;
 }

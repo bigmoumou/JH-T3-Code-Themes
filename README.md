@@ -48,7 +48,7 @@
 | **[Deep Sea](#deep-sea)** | A living underwater reef | Swimming fish and drifting jellyfish | [JSON](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/deep-sea/theme.json) |
 | **[Rainy Cafe](#rainy-cafe)** | A Japanese cafe on a rainy night | Window droplets, little companions, and rising coffee steam | [JSON](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/rainy-cafe/theme.json) |
 | **[Pillars of Kings](#pillars-of-kings)** | A sunlit river gorge guarded by stone kings | Drifting mist, swallows, and shimmering water | [JSON](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/pillars-of-kings/theme.json) |
-| **[Otaru Snowlight Night](#otaru-snowlight)** | A painted winter night on the Otaru Canal | Snow candles, falling snow, and rippling reflections | [JSON](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/otaru-snowlight/theme.json) + [WebP](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/otaru-snowlight/otaru-snowlight.webp) |
+| **[Otaru Snowlight Night](#otaru-snowlight)** | A painted winter night on the Otaru Canal | A visiting snow fox, candlelight and rippling reflections | [JSON](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/otaru-snowlight/theme.json) + [WebP](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/otaru-snowlight/otaru-snowlight.webp) |
 | **[Otaru Snowlight Day](#otaru-snowlight-day)** | A bright winter morning on the canal | Soft flurries, sheltered flames and sunlit reflections | [JSON](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/otaru-snowlight-day/theme.json) + [WebP](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/otaru-snowlight-day/otaru-snowlight-day.webp) |
 
 ## Corsair Cove
@@ -133,11 +133,12 @@
 
 Switch between [Night](https://bigmoumou.github.io/JH-T3-Code-Themes/#otaru-snowlight) and [Day](https://bigmoumou.github.io/JH-T3-Code-Themes/#otaru-snowlight-day) in the gallery. Both editions are animated. The recording shows the night edition.
 
-<a href="https://bigmoumou.github.io/JH-T3-Code-Themes/#otaru-snowlight"><img src="otaru-snowlight/preview.gif" alt="Snow falls over the Otaru Canal as candles flicker along the path and amber reflections ripple under the warehouses" width="880"></a>
+<a href="https://bigmoumou.github.io/JH-T3-Code-Themes/#otaru-snowlight"><img src="otaru-snowlight/preview.gif" alt="A snow fox climbs out beside the candle above the input box as amber reflections ripple across the Otaru Canal" width="880"></a>
 
+- **A visitor on the snowbank.** A little snow fox climbs up beside the candle above the input box, looks around, then slips back into the snow. The fox and candle dim while you type.
 - **Candlelight in the snow.** Five flames flicker independently, lighting the walls of the little hollows carved around them.
 - **A moving reflection.** Small waves break the reflections of the warehouse windows into drifting ribbons of gold.
-- **Snow at the edges.** Four layers of snow cross the canal at different speeds. A thin ridge of frost settles on the composer and the selected thread.
+- **Snow at the edges.** Four layers of snow cross the canal at different speeds. Occasional gusts lift loose snow from the rim of the input box.
 
 **[Open night demo](https://bigmoumou.github.io/JH-T3-Code-Themes/#otaru-snowlight)** · [Theme JSON](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/otaru-snowlight/theme.json) + [Required WebP](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/otaru-snowlight/otaru-snowlight.webp) · [Source](otaru-snowlight/) · [GIF recording](otaru-snowlight/preview.gif) · [Canal video (MP4)](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/otaru-snowlight/otaru-snowlight.mp4) · [High-resolution still](otaru-snowlight/preview.png)
 
@@ -211,7 +212,7 @@ Use light appearance and keep the CSS unchanged.
 2. Download `<id>/theme.json` from this repository and preserve its CSS exactly. Neon Alley (97,074 CSS characters) and Corsair Cove (51,212) need T3 Code 0.1.11 or later (nightly `20261117.4825` or later), which accepts 100,000 characters; Pillars of Kings (49,406) needs 0.1.10 or later. On an older build, use the [compact versions](#compatibility--practical-notes) instead.
 3. Save it as `<id>.json` in the **server environment's** themes directory. Write a temporary file and rename it into place.
 
-   **Each Otaru edition needs its own pair of files.** Place the matching WebP next to the renamed JSON. You can install both editions side by side.
+   **Each Otaru edition needs its own pair of files.** Place the matching WebP next to the renamed JSON. You can install both editions side by side. When upgrading Night, replace both files together so the fox and canal line up.
 
    | Edition | Save the JSON as | Required animation |
    | :-- | :-- | :-- |
@@ -262,7 +263,7 @@ The custom theme files can stay in place for later use.
 ## Compatibility & practical notes
 
 - **Custom CSS required.** Frozen Tundra, Deep Sea and Rainy Cafe fit the original 20,000-character limit (developed on Windows with T3 Code `0.1.10-nightly.20261114.4669`). Pillars of Kings, a light theme, needs the 50,000-character limit of T3 Code 0.1.10. Corsair Cove and Neon Alley need the 100,000-character limit of T3 Code 0.1.11 (nightly `20261117.4825`) or later.
-- **Otaru Snowlight.** Both editions require companion WebP support and have been tested on Windows. The night edition was also tested on macOS with T3 Code `0.1.16`.
+- **Otaru Snowlight.** Both editions require companion WebP support and have been tested on Windows. An earlier night edition was also tested on macOS with T3 Code `0.1.16`.
 - **Older builds.** The earlier compact versions (under 20,000 characters) remain available: [Corsair Cove](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/b12ee63cd195d2263eacce6ad0d6bfff93555172/corsair-cove/theme.json) · [Neon Alley](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/b12ee63cd195d2263eacce6ad0d6bfff93555172/neon-alley/theme.json).
 - **Desktop and web.** These environment themes do not apply to the native mobile app.
 - **Local artwork.** The six pixel-art themes embed their artwork. Each Otaru edition reads its own local WebP. The installed themes run without remote assets or injected JavaScript.
@@ -278,6 +279,7 @@ The custom theme files can stay in place for later use.
 | `side.py`, `robots.py` (Neon Alley) | Draw the lane's side walls and the robots. |
 | `scene.png`, `scene.lights.json` (Otaru Snowlight) | Painted canal and light positions. See the [night](otaru-snowlight/CREDITS.md) and [day](otaru-snowlight-day/CREDITS.md) artwork credits. |
 | `river.py`, `wicks.py`, `render.py` (Otaru Snowlight) | Simulate water and candlelight and encode the looping WebP. |
+| `snowfox.png`, `snowcap.svg`, `lantern.svg`, `snowlight_motion.py` (Night) | Build the fox animation, snowbank, candle and wind. Only the JSON and WebP are needed for installation. |
 | `winter.css` (Otaru Snowlight) | Styles the workspace and animates the falling snow. |
 | `build_theme.py` | Builds the theme CSS and the English demo. |
 | `theme.json` | Ready-to-install theme. Each Otaru edition also needs its matching `<id>.webp`. |
@@ -304,7 +306,7 @@ python verify.py
 python build_theme.py
 ```
 
-Each Otaru builder writes `theme.json` and an English `mock.html` next to the WebP. The animated image includes a static strip for reduced motion. Keep the original square canvas when rebuilding it. All theme builders should report **`problems: none`** before installation.
+Each Otaru builder writes `theme.json` and an English `mock.html` next to the WebP. The animated image includes a static strip for reduced motion. Keep the original canvas dimensions when rebuilding. Night uses 1536 × 3904 pixels, with 888 fox frames below the canal and still strip. Day uses a square canvas. All theme builders should report **`problems: none`** before installation.
 
 To export the optional 10-second night video, install `imageio-ffmpeg` and run `python movie.py` in `otaru-snowlight/`.
 
@@ -316,7 +318,7 @@ To export the optional 10-second night video, install `imageio-ffmpeg` and run `
 | Deep Sea | 19,964 characters | 20,000 | 36 |
 | Rainy Cafe | 19,461 characters | 20,000 | 539 |
 | Pillars of Kings | 49,406 characters | 50,000 | 594 |
-| Otaru Snowlight Night | 47,460 characters | 100,000 | 52,540 |
+| Otaru Snowlight Night | 96,873 characters | 100,000 | 3,127 |
 | Otaru Snowlight Day | 41,982 characters | 100,000 | 58,018 |
 
 Different Pillow and image encoder versions can change the encoded size. Recheck the budget after rebuilding. The published JSON files are the reference artifacts.

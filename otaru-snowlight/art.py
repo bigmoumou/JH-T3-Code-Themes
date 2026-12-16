@@ -3,7 +3,9 @@ import math
 import random
 import re
 from random import Random
-from wicks import LIGHTS
+from wicks import LIGHTS, ROOT
+from render import CANVAS, COLS, ROWS
+from snowlight_motion import composer_weather, snowfall_breeze
 
 def svg(w, h, body, *, stretch=False):
     preserve = "none" if stretch else "xMidYMid meet"
@@ -175,7 +177,28 @@ def ambient_lights():
                                  (817,420,27,38),(1457,370,47,35),(546,518,28,23)]):
         body.extend(['<g>',pulse(j+5,28.1-1.63*j,.125,.077),
                      light(x,y,w,h,1),light(x,y,.43*w,.65*h,.78),'</g>'])
-    return svg(1536,1536,''.join(body))
+    return svg(*CANVAS,''.join(body))
+
+
+def snowcap():
+    doc=''.join(line.strip() for line in (ROOT/'snowcap.svg').read_text(encoding='utf8').splitlines())
+    uri=doc.replace("%","%25").replace("#","%23").replace('"',"%22")
+    return 'url("data:image/svg+xml,'+uri+'")'
+
+
+def visits():
+    # Record times in tenths of a second. Each visit plays every tile once.
+    starts, ends = [], []
+    t = 0
+    assert COLS*ROWS % 6 == 0
+    for gap in (227,331,254,378,206,319,272,364,238,342,291,215):
+        starts.append(t)
+        t += COLS*ROWS // 6
+        ends.append(t)
+        t += gap
+    def perc(points):
+        return ','.join(f'{100*p/t:.7f}'.rstrip('0').rstrip('.')+'%' for p in points)
+    return dict(ARRIVE=perc(starts), LEAVE=perc(ends), CYCLE=f'{t/10:g}s')
 
 
 def snow_assets():
@@ -183,11 +206,12 @@ def snow_assets():
                   CLOSE=snow(svg,3),
                   # Skip 28px of identical shoreline so fractional cover
                   # scales can't sample the moving row above the strip.
-                  STILL=svg(1536,1536,"<path shape-rendering='crispEdges' d='M-4 1052H1540V1540H-4Z'/>"),
-                  BANK=snowbank(), DUST=snowbank(True), TREES=treeline(),
+                  STILL=svg(*CANVAS,"<path shape-rendering='crispEdges' d='M-4 1052H1540V1540H-4Z'/>"),
+                  BANK=snowcap(), DUST=snowbank(True), TREES=treeline(),
+                  WEATHER=composer_weather(), BREEZE=snowfall_breeze(), **visits(),
                   ICELEFT=corner_ice(False), ICERIGHT=corner_ice(True))
     a['LIGHTS']=ambient_lights()
-    a['BANK'],a['DUST']=rim(a['BANK']),rim(a['DUST'])
+    a['DUST']=rim(a['DUST'])
     a['TREES']=tinted(a['TREES'],{'bfcee5':'1e3551','acbfdb':'233d5b','8da9cf':'172e48',
                     '7694bb':'0d1d31','f4f8ff':'7598bd','f5f9ff':'223b57'})
     a['ICELEFT']=tinted(a['ICELEFT'],{'fff':'ffe4be','617e9d':'a46e39'})
