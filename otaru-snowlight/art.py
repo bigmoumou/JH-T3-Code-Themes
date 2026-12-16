@@ -4,7 +4,7 @@ import random
 import re
 from random import Random
 from wicks import LIGHTS, ROOT
-from render import CANVAS, COLS, ROWS
+from render import BANDS, CANVAS, COLS, DENSITY, FOX_TOP, ROWS
 from snowlight_motion import composer_weather, snowfall_breeze
 
 def svg(w, h, body, *, stretch=False):
@@ -186,6 +186,21 @@ def snowcap():
     return 'url("data:image/svg+xml,'+uri+'")'
 
 
+def fox_offsets():
+    """Build a row lookup from the same height changes used by the WebP packer."""
+    initial = BANDS[0][1]
+    page = f'{FOX_TOP//DENSITY}px + {initial}px * var(--ot-row)'
+    height = f'{initial}px'
+    for (_, previous), (start, current) in zip(BANDS, BANDS[1:]):
+        delta = current - previous
+        term = f" {'+' if delta > 0 else '-'} {abs(delta)}px * "
+        # Each preceding row in the new band shifts the source offset.
+        # The crop itself changes at the first row of a band.
+        page += term + f'max(0,var(--ot-row) - {start})'
+        height += term + f'clamp(0,var(--ot-row) - {start-1},1)'
+    return dict(PAGE=f'calc({page})', ROWSIZE=f'calc({height})')
+
+
 def visits():
     # Record times in tenths of a second. Each visit plays every tile once.
     starts, ends = [], []
@@ -208,7 +223,7 @@ def snow_assets():
                   # scales can't sample the moving row above the strip.
                   STILL=svg(*CANVAS,"<path shape-rendering='crispEdges' d='M-4 1052H1540V1540H-4Z'/>"),
                   BANK=snowcap(), DUST=snowbank(True), TREES=treeline(),
-                  WEATHER=composer_weather(), BREEZE=snowfall_breeze(), **visits(),
+                  WEATHER=composer_weather(), BREEZE=snowfall_breeze(), **visits(), **fox_offsets(),
                   ICELEFT=corner_ice(False), ICERIGHT=corner_ice(True))
     a['LIGHTS']=ambient_lights()
     a['DUST']=rim(a['DUST'])

@@ -13,17 +13,44 @@ TARGET = ROOT / (NAME+'.webp')
 # reduced-motion strip. Only the canal changes between WebP frames.
 STRIP = 512
 FOX_TOP = H + STRIP
-TILE, COLS, ROWS = 64, 24, 37
-CANVAS = (W, FOX_TOP + TILE * ROWS)
+TILE, COLS, ROWS = 128, 12, 74
+DENSITY = 2
+# (First row, retained height in CSS pixels). The fox spends part of
+# each visit below the snow. Strip transparent rows above the ears and
+# below the paws, keeping the same baseline across all 888 poses.
+# Four-pixel increments align row changes at 125%, 150% and 200% zoom.
+BANDS = ((0,12), (5,20), (8,28), (14,36), (16,56),
+         (38,64), (46,56), (52,52), (66,24), (70,16))
+BOTTOM = 124
+ROW_HEIGHTS = tuple(height * DENSITY
+                    for (start, height), (end, _) in zip(BANDS, BANDS[1:] + ((ROWS,0),))
+                    for _ in range(end-start))
+CANVAS = (W, FOX_TOP + sum(ROW_HEIGHTS))
+assert len(ROW_HEIGHTS) == ROWS and CANVAS == (1536,8192)
 MAX_BYTES = 16 * 1024 * 1024
 L, T = 160, 576
 AREA = np.s_[T:, L:]
 
 
-def fox_sheet():
+def fox_source():
     with Image.open(ROOT / 'snowfox.png') as source:
         assert source.size == (W, TILE * ROWS) and TILE * COLS == W
         return source.convert('RGBA')
+
+
+def fox_sheet():
+    source = fox_source()
+    sheet = Image.new('RGBA', (W, sum(ROW_HEIGHTS)))
+    y = 0
+    for i, height in enumerate(ROW_HEIGHTS):
+        row = source.crop((0, i*TILE, W, (i+1)*TILE))
+        top = BOTTOM - height
+        ink = row.getchannel('A').getbbox()
+        assert not ink or (ink[1] >= top and ink[3] <= BOTTOM), f'Clipped fox in row {i}'
+        # Crop each row on its own so negative top pads it with clear pixels.
+        sheet.paste(row.crop((0, top, W, BOTTOM)), (0, y))
+        y += height
+    return sheet
 
 
 def u24(n):
@@ -34,9 +61,9 @@ def chunk(kind,data):
     return kind+struct.pack('<I',len(data))+data+(b'\0' if len(data)&1 else b'')
 
 
-def encode_image(picture,**options):
+def encode_image(picture,method=4,**options):
     buf=BytesIO()
-    picture.save(buf,format='WEBP',method=4,**options)
+    picture.save(buf,format='WEBP',method=method,**options)
     return buf.getvalue()
 
 
@@ -71,7 +98,7 @@ def pack(scene, quality, target=TARGET):
     for i in range(N):
         rgb=scene.render(i)
         rgba=np.dstack((rgb[AREA]*inside[:,:,None],alpha))
-        patch=encode_image(Image.fromarray(rgba), quality=quality)
+        patch=encode_image(Image.fromarray(rgba), quality=quality, method=6)
         if i==0:
             # Pass frame zero through the identical lossy codec once, then
             # reuse those decoded pixels. Never flash the still at the seam.
@@ -81,7 +108,7 @@ def pack(scene, quality, target=TARGET):
             layer=Image.open(BytesIO(patch)).convert('RGBA')
             full.paste(layer,(L,T),layer)
             # Keep the source sheet byte-exact even where alpha is zero.
-            animation+=frame(0,0,*full.size,encode_image(full,lossless=True,quality=70,exact=True))
+            animation+=frame(0,0,*full.size,encode_image(full,lossless=True,quality=90,exact=True))
         else:
             animation+=frame(L,T,rgba.shape[1],rgba.shape[0],patch)
         if i%50==0:
@@ -102,4 +129,4 @@ def pack(scene, quality, target=TARGET):
 
 
 if __name__=='__main__':
-    pack(Scene(),87)
+    pack(Scene(),86)

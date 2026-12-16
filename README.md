@@ -131,11 +131,11 @@
 
 **Five candles light a snowy path along the Otaru Canal.**
 
-Switch between [Night](https://bigmoumou.github.io/JH-T3-Code-Themes/#otaru-snowlight) and [Day](https://bigmoumou.github.io/JH-T3-Code-Themes/#otaru-snowlight-day) in the gallery. Both editions are animated. The recording shows the night edition.
+Switch between [Night](https://bigmoumou.github.io/JH-T3-Code-Themes/#otaru-snowlight) and [Day](https://bigmoumou.github.io/JH-T3-Code-Themes/#otaru-snowlight-day) in the gallery. Both editions are animated. The recording shows an earlier version of Night. The live demo and [full-size still](otaru-snowlight/preview.png) show the new high-resolution fox.
 
 <a href="https://bigmoumou.github.io/JH-T3-Code-Themes/#otaru-snowlight"><img src="otaru-snowlight/preview.gif" alt="A snow fox climbs out beside the candle above the input box as amber reflections ripple across the Otaru Canal" width="880"></a>
 
-- **A visitor on the snowbank.** A little snow fox climbs up beside the candle above the input box, looks around, then slips back into the snow. The fox and candle dim while you type.
+- **A visitor on the snowbank.** A little snow fox climbs up beside the candle above the input box, looks around, then slips back into the snow. Its paws follow the snow as it settles. The fox and candle dim while you type.
 - **Candlelight in the snow.** Five flames flicker independently, lighting the walls of the little hollows carved around them.
 - **A moving reflection.** Small waves break the reflections of the warehouse windows into drifting ribbons of gold.
 - **Snow at the edges.** Four layers of snow cross the canal at different speeds. Occasional gusts lift loose snow from the rim of the input box.
@@ -306,7 +306,7 @@ python verify.py
 python build_theme.py
 ```
 
-Each Otaru builder writes `theme.json` and an English `mock.html` next to the WebP. The animated image includes a static strip for reduced motion. Keep the original canvas dimensions when rebuilding. Night uses 1536 × 3904 pixels, with 888 fox frames below the canal and still strip. Day uses a square canvas. All theme builders should report **`problems: none`** before installation.
+Each Otaru builder writes `theme.json` and an English `mock.html` next to the WebP. The animated image includes a static strip for reduced motion. Keep the original canvas dimensions when rebuilding. Night uses a 1536 × 8192 WebP. Its 888 fox frames are rendered at 128 × 128 and shown at 64 × 64 CSS pixels. The builder trims transparent margins below the canal and generates matching CSS offsets. Day uses a square canvas. All theme builders should report **`problems: none`** before installation.
 
 To export the optional 10-second night video, install `imageio-ffmpeg` and run `python movie.py` in `otaru-snowlight/`.
 
@@ -318,7 +318,7 @@ To export the optional 10-second night video, install `imageio-ffmpeg` and run `
 | Deep Sea | 19,964 characters | 20,000 | 36 |
 | Rainy Cafe | 19,461 characters | 20,000 | 539 |
 | Pillars of Kings | 49,406 characters | 50,000 | 594 |
-| Otaru Snowlight Night | 96,873 characters | 100,000 | 3,127 |
+| Otaru Snowlight Night | 97,425 characters | 100,000 | 2,575 |
 | Otaru Snowlight Day | 41,982 characters | 100,000 | 58,018 |
 
 Different Pillow and image encoder versions can change the encoded size. Recheck the budget after rebuilding. The published JSON files are the reference artifacts.

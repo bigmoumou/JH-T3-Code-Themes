@@ -1,17 +1,29 @@
 """Decode every frame, checking registration, motion and the wrap."""
-from render import TARGET, STRIP, FOX_TOP, CANVAS, MAX_BYTES, TILE, COLS, ROWS, fox_sheet
+from render import TARGET, STRIP, FOX_TOP, CANVAS, MAX_BYTES, TILE, COLS, ROWS, BOTTOM, ROW_HEIGHTS, fox_sheet, fox_source
 from river import H,W, N,FPS,WATER,surface_mask, np, Image
 from wicks import PLATE, SEATS, Wick
 import sys
 
 def check():
     sprites=np.asarray(fox_sheet())
-    cells=sprites.reshape(ROWS,TILE,COLS,TILE,4).transpose(0,2,1,3,4).reshape(-1,TILE,TILE,4)
+    source=np.asarray(fox_source())
+    # Restore every original 128px row, including any transparent margins.
+    y=0
+    for i,h in enumerate(ROW_HEIGHTS):
+        original=source[i*TILE:(i+1)*TILE]
+        restored=np.zeros_like(original)
+        n=min(BOTTOM,h)
+        restored[BOTTOM-n:BOTTOM]=sprites[y+h-n:y+h]
+        assert np.array_equal(restored,original), f'Row {i} changed in packing'
+        y+=h
+    assert y==len(sprites)
+    cells=source.reshape(ROWS,TILE,COLS,TILE,4).transpose(0,2,1,3,4).reshape(-1,TILE,TILE,4)
     assert len(cells)==888
     # Empty snow at either end, a full seated pose, and room at all edges.
     alpha=cells[:,:,:,3]
-    assert alpha[0].max()==alpha[-1].max()==0 and (alpha[318]>128).sum()>1000
+    assert alpha[0].max()==alpha[-1].max()==0 and (alpha[318]>128).sum()>4000
     assert alpha[:,[0,-1],:].max()<=12 and alpha[:,:,[0,-1]].max()<=12
+    assert (alpha[230:741,117:121]>128).any(axis=(1,2)).all()
     assert not np.array_equal(cells[318],cells[579])
     base=np.asarray(Image.open(PLATE).convert('RGB'))
     mask=surface_mask(WATER)
