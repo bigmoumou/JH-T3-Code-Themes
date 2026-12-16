@@ -5,7 +5,7 @@ import xml.etree.ElementTree as ET
 from urllib.parse import unquote
 from PIL import Image
 from art import snow_assets
-from render import CANVAS, MAX_BYTES, N
+from render import CANVAS, MAX_BYTES
 from wicks import ROOT
 
 SLUG = 'otaru-snowlight'
@@ -172,9 +172,8 @@ def pack_css(css, assets):
 def main():
     bg = ROOT / (SLUG + '.webp')
     assert bg.stat().st_size <= MAX_BYTES
-    with Image.open(bg) as animation:
-        assert animation.size == CANVAS and animation.n_frames == N
-        assert animation.info['loop'] == 0
+    with Image.open(bg) as sheet:
+        assert sheet.size == CANVAS and sheet.n_frames == 1
     css = pack_css((ROOT/'winter.css').read_text(encoding='utf-8'), snow_assets())
     for uri in re.findall(r'url\("data:image/svg\+xml,([^"]+)"\)', css):
         ET.fromstring(unquote(uri))

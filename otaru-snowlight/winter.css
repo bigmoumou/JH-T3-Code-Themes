@@ -1,4 +1,4 @@
-/* Otaru Snowlight. The canvas uses a separate animated WebP. */
+/* Otaru Snowlight. The canal, fox and light tiles share one static WebP. */
 :root {
   --ot-air:#10192e;
   --ot-paper:#101c30c9;
@@ -45,8 +45,7 @@
   box-shadow:0 1px 0 var(--ot-edge);
 }
 [data-chat-header] [data-slot=button]:hover {background-color:var(--ot-ice)}
-/* The visible canal occupies 1024 of 8192 rows. Scale the layer by
-   8192/1024 and the vertical focal point by the reciprocal, 1/8. */
+/* Keep the still and its animated lower strip on the same optical axis. */
 [data-chat-column]::before,
 [data-chat-column]::after,
 [data-chat-column] [data-workspace-area=conversation]::before,
@@ -56,25 +55,37 @@
   position:absolute;inset:0;z-index:-3;
   opacity:var(--ot-snow);
 }
-[data-chat-column]::before {
-  z-index:-5;bottom:auto;height:800%;opacity:1;
-  /* Restrict painting to the canal above the still strip and fox sheet. */
-  clip-path:inset(0 0 87.5% 0);
-  --ot-scene:var(--ot-x) calc(var(--ot-y) / 8);
-  background:var(--ot-lights) var(--ot-scene)/cover no-repeat,
-    var(--ot-picture),var(--theme-background-image,var(--ot-sky)) var(--ot-scene)/cover no-repeat;
-}
-/* The wind is shared but the sway, speed and size depend on the distance.
-   Each sheet falls by one exact tile and starts at a different phase. */
+[data-chat-column]::before,
 [data-chat-column]::after {
-  inset:-397px 0 0 -557px;
-  background:@FAR@ repeat 0 0/557px 397px;
-  animation:ot-fall calc(11.9s / var(--ot-snow-speed)) linear -4.2s infinite,var(--ot-breeze);
-  --ot-span:557px; --ot-drop:397px;
+  inset:var(--ot-y) auto auto 8.25%;min-width:100%;opacity:1;
+  --ot-shift:-8.25%;
 }
+[data-chat-column]::before {
+  z-index:-5;min-height:100%;aspect-ratio:3/2;
+  translate:var(--ot-shift) calc(0% - var(--ot-y));
+  background:var(--ot-lights) 0 0/100% auto no-repeat,
+    var(--ot-picture),var(--theme-background-image,var(--ot-sky)) 0 0/100% auto no-repeat;
+}
+/* 250 exposures over the bottom 448 of 1024 rows. Four tiles per row
+   with a four-pixel gutter above and below. Percentage offsets use the
+   available travel, which is the atlas size minus one tile. */
+@property --ot-stream {syntax:"<integer>";inherits:false;initial-value:0}
+@keyframes ot-water {from{--ot-stream:0}to{--ot-stream:250}}
+[data-chat-column]::after {
+  z-index:-4;min-height:43.75%;aspect-ratio:24/7;
+  translate:var(--ot-shift) calc((56.25% - var(--ot-y)) * 16 / 7);
+  clip-path:inset(0 0 0 9%);contain:paint;will-change:transform;
+  --ot-t:mod(var(--ot-stream),250);
+  background:var(--theme-background-image,none)
+    calc(mod(var(--ot-t),4) * 100% / 3)
+    calc((8196 + round(down,var(--ot-t) / 4,1) * 120) * 100% / 15640)/400% auto no-repeat;
+  animation:ot-water 10s steps(250,end) infinite;
+}
+/* The two farthest snow patterns share one moving layer so the light
+   strip can reuse the other pseudo-element. */
 [data-chat-column] [data-workspace-area=conversation]::before {
   inset:-467px 0 0 -689px;
-  background:@MID@ repeat 0 0/689px 467px;
+  background:@MID@ repeat 0 0/689px 467px,@FAR@ repeat 87px 130px/689px 467px;
   animation:ot-fall calc(8.7s / var(--ot-snow-speed)) linear -7.4s infinite,var(--ot-breeze);
   --ot-span:689px; --ot-drop:467px;
 }
@@ -316,7 +327,7 @@ html .chat-markdown-codeblock {border-radius:15px!important;border-color:var(--o
         radial-gradient(ellipse 23px 1.5px at 27px var(--ot-paw),rgb(205 226 249 / calc(.62 * var(--ot-weight))),transparent) content-box,
         var(--theme-background-image,none)
         calc(-64px * mod(var(--ot-kit,888),12))
-        calc(-1 * var(--ot-page))/768px 4096px no-repeat content-box,
+        calc(-1 * var(--ot-page))/768px 7876px no-repeat content-box,
         radial-gradient(ellipse 24px 2.4px at 26px var(--ot-paw),rgb(39 69 113 / calc(.44 * var(--ot-weight))) 14%,transparent) content-box;
       animation:ot-visit @CYCLE@ steps(888,end) .55s infinite;
     }
@@ -328,15 +339,9 @@ html .chat-markdown-codeblock {border-radius:15px!important;border-color:var(--o
   opacity:0; transition-duration:.12s;
 }
 @media (prefers-reduced-motion:reduce),(forced-colors:active) {
-  /* Rows 1024 through 1535 are still. Register them over the water and
-     suppress all animated highlights without changing the remaining scene. */
+  /* The plate already contains the still canal and candlelight. */
   [data-chat-column]::before {--ot-lights:none}
-  [data-chat-column]::after {
-    --ot-still:var(--ot-x) calc((var(--ot-y) + 50%) / 8);
-    z-index:-4;inset:-50% 0 auto;height:800%;opacity:1;
-    background:var(--ot-still-tint),var(--theme-background-image,var(--ot-sky)) var(--ot-still)/cover no-repeat;
-    mask:@STILL@ var(--ot-still)/cover no-repeat;
-  }
+  [data-chat-column]::after {display:none}
   [data-chat-column]::after,
   [data-chat-column] [data-workspace-area=conversation]::before,
   [data-chat-column] [data-workspace-area=conversation]::after,
@@ -382,3 +387,18 @@ html .chat-markdown-codeblock {border-radius:15px!important;border-color:var(--o
   background:linear-gradient(118deg,#46342eef,#28354bf0 92%)!important;
 }
 [data-chat-column] .chat-markdown a:not([data-slot]){color:#ffd096}
+/* On engines with anchor sizing, retain the original cover crop even
+   in narrow chat columns. The full sheet is 15752 / 1024 scenes high. */
+@supports (left:anchor-size(--ot-plane height)) {
+  [data-chat-column]::before {
+    anchor-name:--ot-plane;inset:0 0 auto;aspect-ratio:auto;translate:none;
+    height:1538.28125%;clip-path:inset(0 0 93.49923819197562% 0);
+    --ot-scene:var(--ot-x) calc(var(--ot-y) / 15.3828125);
+    background:var(--ot-lights) var(--ot-scene)/cover no-repeat,
+      var(--ot-picture),var(--theme-background-image,var(--ot-sky)) var(--ot-scene)/cover no-repeat;
+  }
+  [data-chat-column]::after {
+    left:clamp(-8.25vh,65% - anchor-size(--ot-plane height) * .975 / 15.3828125,0px);
+    --ot-shift:0%;
+  }
+}

@@ -131,14 +131,14 @@
 
 **Five candles light a snowy path along the Otaru Canal.**
 
-Switch between [Night](https://bigmoumou.github.io/JH-T3-Code-Themes/#otaru-snowlight) and [Day](https://bigmoumou.github.io/JH-T3-Code-Themes/#otaru-snowlight-day) in the gallery. Both editions are animated. The recording shows an earlier version of Night. The live demo and [full-size still](otaru-snowlight/preview.png) show the new high-resolution fox.
+Switch between [Night](https://bigmoumou.github.io/JH-T3-Code-Themes/#otaru-snowlight) and [Day](https://bigmoumou.github.io/JH-T3-Code-Themes/#otaru-snowlight-day) in the gallery. The [live night demo](https://bigmoumou.github.io/JH-T3-Code-Themes/#otaru-snowlight) uses the performance fix for typing and scrolling. The recording shows an earlier version of Night. The [full-size still](otaru-snowlight/preview.png) shows the high-resolution fox.
 
 <a href="https://bigmoumou.github.io/JH-T3-Code-Themes/#otaru-snowlight"><img src="otaru-snowlight/preview.gif" alt="A snow fox climbs out beside the candle above the input box as amber reflections ripple across the Otaru Canal" width="880"></a>
 
 - **A visitor on the snowbank.** A little snow fox climbs up beside the candle above the input box, looks around, then slips back into the snow. Its paws follow the snow as it settles. The fox and candle dim while you type.
 - **Candlelight in the snow.** Five flames flicker independently, lighting the walls of the little hollows carved around them.
 - **A moving reflection.** Small waves break the reflections of the warehouse windows into drifting ribbons of gold.
-- **Snow at the edges.** Four layers of snow cross the canal at different speeds. Occasional gusts lift loose snow from the rim of the input box.
+- **Snow at the edges.** Near and distant flakes drift across the canal at different speeds. Occasional gusts lift loose snow from the rim of the input box.
 
 **[Open night demo](https://bigmoumou.github.io/JH-T3-Code-Themes/#otaru-snowlight)** · [Theme JSON](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/otaru-snowlight/theme.json) + [Required WebP](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/otaru-snowlight/otaru-snowlight.webp) · [Source](otaru-snowlight/) · [GIF recording](otaru-snowlight/preview.gif) · [Canal video (MP4)](https://raw.githubusercontent.com/bigmoumou/JH-T3-Code-Themes/main/otaru-snowlight/otaru-snowlight.mp4) · [High-resolution still](otaru-snowlight/preview.png)
 
@@ -278,7 +278,7 @@ The custom theme files can stay in place for later use.
 | `paint.py` (Pillars of Kings, Corsair Cove, Neon Alley) | Paints the soft, out-of-focus distance behind the pixel art. |
 | `side.py`, `robots.py` (Neon Alley) | Draw the lane's side walls and the robots. |
 | `scene.png`, `scene.lights.json` (Otaru Snowlight) | Painted canal and light positions. See the [night](otaru-snowlight/CREDITS.md) and [day](otaru-snowlight-day/CREDITS.md) artwork credits. |
-| `river.py`, `wicks.py`, `render.py` (Otaru Snowlight) | Simulate water and candlelight and encode the looping WebP. |
+| `river.py`, `wicks.py`, `render.py` (Otaru Snowlight) | Simulate water and candlelight. Day encodes an animated WebP. Night uses `pack.cjs` to assemble one static sprite sheet. |
 | `snowfox.png`, `snowcap.svg`, `lantern.svg`, `snowlight_motion.py` (Night) | Build the fox animation, snowbank, candle and wind. Only the JSON and WebP are needed for installation. |
 | `winter.css` (Otaru Snowlight) | Styles the workspace and animates the falling snow. |
 | `build_theme.py` | Builds the theme CSS and the English demo. |
@@ -296,17 +296,20 @@ python build_theme.py
 
 The six pixel-art builders also write `scene.svg`, `sheet.png`, and `mock.html` for local inspection.
 
-For Otaru Snowlight, run the following from the repository root. The checked-in WebP lets you skip `render.py` when changing only the CSS or palette.
+For Otaru Snowlight, run the following from the repository root. To change only the CSS or palette, use the checked-in WebP and skip both the npm step and `render.py`. Only the Night artwork builder needs Node.js and Sharp.
 
 ```sh
 cd otaru-snowlight   # or otaru-snowlight-day
 python -m pip install numpy pillow scipy
+npm install --prefix . --no-save --package-lock=false sharp@0.35.6  # Night artwork only
 python render.py
 python verify.py
 python build_theme.py
 ```
 
-Each Otaru builder writes `theme.json` and an English `mock.html` next to the WebP. The animated image includes a static strip for reduced motion. Keep the original canvas dimensions when rebuilding. Night uses a 1536 × 8192 WebP. Its 888 fox frames are rendered at 128 × 128 and shown at 64 × 64 CSS pixels. The builder trims transparent margins below the canal and generates matching CSS offsets. Day uses a square canvas. All theme builders should report **`problems: none`** before installation.
+Each Otaru builder writes `theme.json` and an English `mock.html` next to the WebP. Keep the original canvas dimensions when rebuilding. Day uses a square canvas with a still strip for reduced motion.
+
+Night uses one 1536 × 15752 WebP. CSS steps through 250 small overlays at 25 fps to animate the water and candlelight without decoding the entire scene again at each loop. Reduced motion shows the still canal. The 888 fox frames retain their 128 × 128 source resolution and display at 64 × 64 CSS pixels. All theme builders should report **`problems: none`** before installation.
 
 To export the optional 10-second night video, install `imageio-ffmpeg` and run `python movie.py` in `otaru-snowlight/`.
 
@@ -318,7 +321,7 @@ To export the optional 10-second night video, install `imageio-ffmpeg` and run `
 | Deep Sea | 19,964 characters | 20,000 | 36 |
 | Rainy Cafe | 19,461 characters | 20,000 | 539 |
 | Pillars of Kings | 49,406 characters | 50,000 | 594 |
-| Otaru Snowlight Night | 97,425 characters | 100,000 | 2,575 |
+| Otaru Snowlight Night | 98,030 characters | 100,000 | 1,970 |
 | Otaru Snowlight Day | 41,982 characters | 100,000 | 58,018 |
 
 Different Pillow and image encoder versions can change the encoded size. Recheck the budget after rebuilding. The published JSON files are the reference artifacts.

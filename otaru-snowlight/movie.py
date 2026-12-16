@@ -1,5 +1,5 @@
 """Portable H.264 preview. Sample the WebP and theme snow/halo layers."""
-from render import NAME,TARGET,N,H,W,ROOT,Image,np
+from render import NAME,TARGET,N,H,W,ROOT,Image,np,canal_frame
 from river import FPS
 import json
 import re
@@ -42,14 +42,21 @@ class Flakes:
         self.wind_time=float(wind[1])
         self.stops=np.fromstring(wind[2],sep=',')
         self.phase=np.linspace(0.,1.,len(self.stops))
-        self.period=[11.9,8.7,6.85,5.46][layer]/SPEED
-        self.offset=[4.2,7.4,3.2,2.7][layer]
+        self.period=[8.7,8.7,6.85,5.46][layer]/SPEED
+        self.offset=[7.4,7.4,3.2,2.7][layer]
         self.soft=float(re.search(r"<stop offset='([.0-9]+)'",xml)[1])
         self.flakes=[]
         for g in groups(tile,'g'):
             for item in groups(g,'ellipse'):
                 x,y,rx,ry=[float(item.get(k)) for k in ('cx','cy','rx','ry')]
                 self.flakes.append((x,y,rx,ry,.61*float(g.get('opacity'))))
+        if layer==1:
+            # The far pattern repeats on the same sheet as the mid layer.
+            scale=min(689/self.w,467/self.h)
+            dx,dy=87+(689-self.w*scale)/2,130+(467-self.h*scale)/2
+            self.w,self.h=689,467
+            self.flakes=[(x*scale+dx,y*scale+dy,rx*scale,ry*scale,a)
+                         for x,y,rx,ry,a in self.flakes]
 
     def draw(self,out,time):
         # Match the two superposed translations of the theme keyframes.
@@ -91,8 +98,7 @@ def export():
     try:
         with Image.open(TARGET) as source:
             for i in range(N):
-                source.seek(i)
-                rgb=np.asarray(source.crop((0,0,W,H)).convert('RGB')).copy()
+                rgb=np.asarray(canal_frame(source,i)).copy()
                 draw_glow(rgb,glow,i/FPS)
                 for layer in snow:
                     layer.draw(rgb,i/FPS)

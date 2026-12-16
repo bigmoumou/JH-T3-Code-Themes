@@ -4,4 +4,6 @@ The canal scene is adapted from [小樽雪あかりの路2013（Otaru Snow Light
 
 The adaptation uses generative image editing to remove the visitors and boat, repaint the canal in a gouache style, and add streetlamps and five candles set into the snow. The animation simulates the flames, light on the snow, and reflections on moving water. The theme adds falling snow, window light and frost. A painted snow fox visits the snowbank above the input box. Its 888 frames are packed below the canal in the same WebP.
 
-The artwork in `scene.png` and `snowfox.png`, the animated `otaru-snowlight.webp`, and the visuals in `preview.png`, `preview.gif` and `otaru-snowlight.mp4` are shared under the same [CC BY-SA 3.0 license](https://creativecommons.org/licenses/by-sa/3.0/). Please retain the attribution and license link, indicate further changes, and share adaptations under the same terms. This notice applies to the Otaru artwork and its previews only.
+The performance update stores the still canal, fox and 250 water and candlelight overlays in one sprite sheet. CSS plays the animation.
+
+The artwork in `scene.png` and `snowfox.png`, the `otaru-snowlight.webp` sprite sheet, and the visuals in `preview.png`, `preview.gif` and `otaru-snowlight.mp4` are shared under the same [CC BY-SA 3.0 license](https://creativecommons.org/licenses/by-sa/3.0/). Please retain the attribution and license link, indicate further changes, and share adaptations under the same terms. This notice applies to the Otaru artwork and its previews only.

@@ -1,4 +1,6 @@
 __pycache__/
+otaru-snowlight/node_modules/
+otaru-snowlight/.snowlight-*/
 # written by build_theme.py and art.py next to theme.json
 mock.html
 scene.svg

@@ -1,6 +1,8 @@
-"""Pack the simulated light transport in the T3 background image budget."""
-from io import BytesIO
-import struct
+"""Build a single-frame background and two CSS sprite sequences for T3."""
+import json
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
 import numpy as np
 from PIL import Image
 from time import perf_counter
@@ -9,12 +11,13 @@ from wicks import ROOT
 
 NAME = 'otaru-snowlight'
 TARGET = ROOT / (NAME+'.webp')
-# One art file in T3. Above the fox sheet are the live canal and its
-# reduced-motion strip. Only the canal changes between WebP frames.
+# Keep the original still strip so the 888 fox crops stay at the same offsets.
+# The upper 1024 rows now hold a complete, stationary canal.
 STRIP = 512
 FOX_TOP = H + STRIP
 TILE, COLS, ROWS = 128, 12, 74
 DENSITY = 2
+IDLE_SKIP = 9000  # CSS pixels to move the absent fox past the light tiles
 # (First row, retained height in CSS pixels). The fox spends part of
 # each visit below the snow. Strip transparent rows above the ears and
 # below the paws, keeping the same baseline across all 888 poses.
@@ -25,8 +28,8 @@ BOTTOM = 124
 ROW_HEIGHTS = tuple(height * DENSITY
                     for (start, height), (end, _) in zip(BANDS, BANDS[1:] + ((ROWS,0),))
                     for _ in range(end-start))
-CANVAS = (W, FOX_TOP + sum(ROW_HEIGHTS))
-assert len(ROW_HEIGHTS) == ROWS and CANVAS == (1536,8192)
+FOX_END = FOX_TOP + sum(ROW_HEIGHTS)
+assert len(ROW_HEIGHTS) == ROWS and FOX_END == 8192
 MAX_BYTES = 16 * 1024 * 1024
 L, T = 160, 576
 AREA = np.s_[T:, L:]
@@ -53,80 +56,60 @@ def fox_sheet():
     return sheet
 
 
-def u24(n):
-    return n.to_bytes(3, 'little')
+# Only the bottom 448 rows receive animated light. Each exposure has a
+# four-pixel guard above and below it for subpixel background positioning.
+COLUMNS, GUARD = 4, 4
+TILE_W, TILE_H = W // COLUMNS, (H - T) // COLUMNS
+STRIDE = TILE_H + 2 * GUARD
+CANVAS = W, FOX_END + ((N + COLUMNS - 1) // COLUMNS) * STRIDE
+assert CANVAS == (1536, 15752) and N == 250 and FPS == 25
 
 
-def chunk(kind,data):
-    return kind+struct.pack('<I',len(data))+data+(b'\0' if len(data)&1 else b'')
+def light_tile(sheet, i):
+    row, col = divmod(i, COLUMNS)
+    x, y = col * TILE_W, FOX_END + row * STRIDE + GUARD
+    return sheet.crop((x, y, x + TILE_W, y + TILE_H))
 
 
-def encode_image(picture,method=4,**options):
-    buf=BytesIO()
-    picture.save(buf,format='WEBP',method=method,**options)
-    return buf.getvalue()
+def canal_frame(sheet, i):
+    """Sample the same still and translucent light crop as the CSS."""
+    frame = sheet.crop((0, 0, W, H)).convert('RGB')
+    light = light_tile(sheet, i).resize((W, H - T), Image.Resampling.BILINEAR)
+    frame.paste(light, (0, T), light)
+    return frame
 
 
-def frame(x,y,w,h,webp):
-    # Keep only the alpha and image payload of the still WebP. Frames are
-    # opaque over moving pixels and transparent over the static plate.
-    assert x%2==y%2==0
-    # The full frame replaces even transparent pixels when a loop restarts.
-    flags = 2 if (w, h) == CANVAS else 0
-    header=u24(x//2)+u24(y//2)+u24(w-1)+u24(h-1)+u24(1000//FPS)+bytes([flags])
-    payload=b''
-    i=12
-    while i<len(webp):
-        size=int.from_bytes(webp[i+4:i+8],'little')
-        j=i+8+size+(size&1)
-        if webp[i:i+4] in (b'VP8L',b'VP8 ',b'ALPH'):
-            payload+=webp[i:j]
-        i=j
-    assert payload
-    return chunk(b'ANMF',header+payload)
+def pack(scene, target=TARGET):
+    start = perf_counter()
+    assert not scene.animate[:T].any() and not scene.animate[:, :L].any()
+    inside = scene.animate[AREA]
+    alpha = inside.astype('uint8') * 255
+    with TemporaryDirectory(dir=target.parent, prefix='.snowlight-') as directory:
+        stage = Path(directory)
+        layout = dict(width=W, height=CANVAS[1], top=T, left=L, frames=N,
+                      tileWidth=TILE_W, tileHeight=TILE_H, columns=COLUMNS,
+                      stride=STRIDE, first=FOX_END + GUARD, bottom=H)
+        (stage / 'layout.json').write_text(json.dumps(layout), encoding='utf8')
+        plate = Image.new('RGBA', (W, FOX_END))
+        plate.paste(Image.fromarray(np.vstack((scene.base, scene.base[-STRIP:]))))
+        plate.paste(fox_sheet(), (0, FOX_TOP))
+        (stage / 'still.rgba').write_bytes(plate.tobytes())
+        for i in range(N):
+            rgb = scene.render(i)[AREA]
+            rgba = np.dstack((rgb * inside[:, :, None], alpha))
+            # Keep the same exposure and compression as the original loop.
+            Image.fromarray(rgba).save(stage / f'{i}.webp', quality=86, method=6)
+            if (i + 1) % 50 == 0:
+                print(f'{i+1}/{N} lights, {perf_counter()-start:.1f}s', flush=True)
+        subprocess.run(['node', str(ROOT / 'pack.cjs'), directory], check=True)
+        out = stage / 'atlas.webp'
+        assert out.stat().st_size <= MAX_BYTES
+        with Image.open(out) as image:
+            assert image.n_frames == 1 and image.size == CANVAS
+            assert image.crop((0, 0, W, FOX_END)).tobytes() == plate.tobytes()
+        out.replace(target)
+    print(f'{target.name} | {target.stat().st_size:,} bytes | {FPS} fps | {N/FPS:.1f}s')
 
 
-def pack(scene, quality, target=TARGET):
-    """First full frame is lossless. All other frames are transparent
-    deltas on a shared, never-cleared canvas. No flicker on the buildings."""
-    start=perf_counter()
-    ext=b'\x12\0\0\0'+u24(W-1)+u24(CANVAS[1]-1)
-    animation=bytearray(b'WEBP'+chunk(b'VP8X',ext)+chunk(b'ANIM',bytes(6)))
-    inside=scene.animate[AREA]
-    alpha=inside.astype('uint8')*255
-    assert not scene.animate[:T].any() and not scene.animate[:,:L].any()
-    for i in range(N):
-        rgb=scene.render(i)
-        rgba=np.dstack((rgb[AREA]*inside[:,:,None],alpha))
-        patch=encode_image(Image.fromarray(rgba), quality=quality, method=6)
-        if i==0:
-            # Pass frame zero through the identical lossy codec once, then
-            # reuse those decoded pixels. Never flash the still at the seam.
-            full=Image.new('RGBA',CANVAS)
-            full.paste(Image.fromarray(np.vstack((scene.base,scene.base[-STRIP:]))))
-            full.paste(fox_sheet(), (0, FOX_TOP))
-            layer=Image.open(BytesIO(patch)).convert('RGBA')
-            full.paste(layer,(L,T),layer)
-            # Keep the source sheet byte-exact even where alpha is zero.
-            animation+=frame(0,0,*full.size,encode_image(full,lossless=True,quality=90,exact=True))
-        else:
-            animation+=frame(L,T,rgba.shape[1],rgba.shape[0],patch)
-        if i%50==0:
-            print(f'{i+1}/{N}, {len(animation):,} bytes, {perf_counter()-start:.1f}s',flush=True)
-    stream=b'RIFF'+struct.pack('<I',len(animation))+animation
-    if len(stream)>MAX_BYTES:
-        print('Over portable size target, lowering WebP quality',len(stream),quality)
-        assert quality>65
-        return pack(scene,quality-2,target)
-    tmp=target.with_suffix('.pending.webp')
-    tmp.write_bytes(stream)
-    with Image.open(tmp) as decoded:
-        assert decoded.size==CANVAS and decoded.n_frames==N and decoded.info['loop']==0
-        decoded.seek(N-1)
-        assert np.array_equal(np.asarray(decoded.convert('RGB'))[H:FOX_TOP],scene.base[-STRIP:])
-    tmp.replace(target)
-    print(f'{target.name} | {len(stream):,} bytes | q{quality} | {FPS} fps | {N/FPS:.1f}s',flush=True)
-
-
-if __name__=='__main__':
-    pack(Scene(),86)
+if __name__ == '__main__':
+    pack(Scene())
